@@ -13,9 +13,24 @@
     {
       "code": "PEPPER",
       "name": "Pepper"
+    },
+    {
+      "code": "APPLE",
+      "name": "Apple"
+    },
+    {
+      "code": "PEACH",
+      "name": "Peach"
+    },
+    {
+      "code": "SOYBEAN",
+      "name": "Soybean"
+    },
+    {
+      "code": "ORANGE",
+      "name": "Orange"
     }
   ],
-
   "diseases": [
     {
       "cropCode": "TOMATO",
@@ -456,6 +471,245 @@
         "Avoid excessive plant handling during wet weather.",
         "Monitor developing fruits for raised, rough brown spots.",
         "Seek local agricultural advice if bacterial spot continues spreading despite sanitation measures."
+      ],
+      "isHealthy": false
+    },
+      {
+        "cropCode": "APPLE",
+        "mlClassLabel": "Apple___Apple_scab",
+        "name": "Apple Scab",
+        "description": "Apple scab is a fungal disease caused by Venturia inaequalis. It affects apple leaves and fruits, producing dark lesions and reducing fruit quality.",
+        "symptoms": [
+          "Olive-green or dark spots appear on leaves.",
+          "Spots become dark and velvety.",
+          "Leaves may become distorted and fall prematurely.",
+          "Dark, scabby lesions develop on fruits."
+        ],
+        "causes": [
+          "Caused by the fungus Venturia inaequalis.",
+          "The fungus survives in infected fallen leaves.",
+          "Spores spread through wind and rain splash.",
+          "Wet spring weather favors infection."
+        ],
+        "treatment": [
+          "Remove infected fallen leaves.",
+          "Prune affected plant parts when appropriate.",
+          "Use locally approved fungicides when recommended.",
+          "Follow product label instructions."
+        ],
+        "prevention": [
+          "Remove fallen leaves after the growing season.",
+          "Maintain good air circulation.",
+          "Avoid unnecessary leaf wetness.",
+          "Choose resistant apple varieties where available."
+        ],
+        "careTips": [
+          "Inspect leaves and fruits regularly.",
+          "Remove infected plant debris.",
+          "Maintain proper orchard spacing.",
+          "Monitor plants during wet weather."
+        ],
+        "isHealthy": false
+      },
+      {
+        "cropCode": "APPLE",
+        "mlClassLabel": "Apple___Black_rot",
+        "name": "Apple Black Rot",
+        "description": "Apple black rot is a fungal disease caused by Botryosphaeria obtusa. It can affect leaves, branches, and fruits, causing leaf spots, branch cankers, and fruit decay.",
+        "symptoms": [
+          "Small purple or brown spots appear on leaves.",
+          "Leaf spots may develop concentric rings.",
+          "Dark sunken lesions may develop on fruits.",
+          "Infected fruits may shrivel and become black."
+        ],
+        "causes": [
+          "Caused by the fungus Botryosphaeria obtusa.",
+          "The fungus survives in infected branches and mummified fruits.",
+          "Spores spread through wind and rain.",
+          "Wounded or stressed plant tissue may be more susceptible."
+        ],
+        "treatment": [
+          "Remove infected branches and fruit where practical.",
+          "Remove mummified fruits from trees and the orchard.",
+          "Use locally approved fungicides when recommended.",
+          "Maintain tree health and reduce plant stress."
+        ],
+        "prevention": [
+          "Remove dead branches and infected fruits.",
+          "Maintain proper pruning practices.",
+          "Avoid unnecessary tree injuries.",
+          "Keep the orchard clean."
+        ],
+        "careTips": [
+          "Inspect leaves, branches, and fruits regularly.",
+          "Remove decaying fruits.",
+          "Prune dead wood appropriately.",
+          "Monitor trees during warm and wet weather."
+        ],
+        "isHealthy": false
+      },
+      {
+        "cropCode": "APPLE",
+        "mlClassLabel": "Apple___Cedar_apple_rust",
+        "name": "Cedar Apple Rust",
+        "description": "Cedar apple rust is a fungal disease caused by Gymnosporangium juniperi-virginianae. It affects apple trees and requires juniper or cedar plants to complete its life cycle.",
+        "symptoms": [
+          "Bright yellow or orange spots appear on the upper leaf surfaces.",
+          "Spots gradually enlarge during the growing season.",
+          "Small tube-like structures may develop on the undersides of leaves.",
+          "Severe infections can cause premature leaf drop."
+        ],
+        "causes": [
+          "Caused by the fungus Gymnosporangium juniperi-virginianae.",
+          "The pathogen alternates between apple and juniper or cedar hosts.",
+          "Fungal spores spread through wind.",
+          "Moist spring weather favors infection."
+        ],
+        "treatment": [
+          "Remove severely affected plant material when practical.",
+          "Use appropriate locally registered fungicides when recommended.",
+          "Follow regional agricultural advice and product instructions."
+        ],
+        "prevention": [
+          "Choose rust-resistant apple varieties where available.",
+          "Avoid planting susceptible junipers close to apple trees where practical.",
+          "Monitor apple trees during spring.",
+          "Maintain good orchard sanitation."
+        ],
+        "careTips": [
+          "Inspect both upper and lower leaf surfaces.",
+          "Watch for yellow-orange leaf spots.",
+          "Remove infected debris where appropriate.",
+          "Monitor nearby juniper plants."
+        ],
+        "isHealthy": false
+      },
+      {
+        "cropCode": "APPLE",
+        "mlClassLabel": "Apple___healthy",
+        "name": "Healthy Apple",
+        "description": "A healthy apple plant with normally developed green foliage and no visible signs of disease.",
+        "symptoms": [
+          "Leaves are normally shaped and green.",
+          "No unusual spots or lesions are visible.",
+          "Branches show normal growth.",
+          "Fruits develop without visible disease symptoms."
+        ],
+        "causes": [],
+        "treatment": [
+          "No disease treatment is necessary."
+        ],
+        "prevention": [
+          "Use healthy planting material.",
+          "Maintain proper watering and soil drainage.",
+          "Provide adequate sunlight and air circulation.",
+          "Monitor plants regularly."
+        ],
+        "careTips": [
+          "Inspect leaves and fruits regularly.",
+          "Prune appropriately to maintain airflow.",
+          "Provide balanced nutrition.",
+          "Maintain orchard cleanliness."
+        ],
+        "isHealthy": true
+      },
+    {
+      "cropCode": "PEACH",
+      "mlClassLabel": "Peach___Bacterial_spot",
+      "name": "Peach Bacterial Spot",
+      "description": "A bacterial disease affecting peach leaves and fruits.",
+      "symptoms": [
+        "Small dark spots on leaves",
+        "Yellowing around leaf spots",
+        "Spots on fruits"
+      ],
+      "causes": [
+        "Caused by the bacterium Xanthomonas arboricola pv. pruni"
+      ],
+      "treatment": [
+        "Remove and dispose of severely affected plant parts.",
+        "Consult a local agricultural expert for suitable disease management."
+      ],
+      "prevention": [
+        "Use healthy planting material.",
+        "Avoid overhead watering.",
+        "Maintain proper spacing and air circulation."
+      ],
+      "careTips": [
+        "Monitor leaves and fruits regularly.",
+        "Keep the area around the tree clean."
+      ],
+      "isHealthy": false
+    },
+    {
+      "cropCode": "PEACH",
+      "mlClassLabel": "Peach___healthy",
+      "name": "Healthy Peach",
+      "description": "The peach plant shows no visible symptoms of the diseases included in the model.",
+      "symptoms": [
+        "Leaves appear normal and green.",
+        "No visible bacterial spot symptoms."
+      ],
+      "causes": [],
+      "treatment": [],
+      "prevention": [
+        "Maintain regular plant care.",
+        "Monitor the plant for unusual changes."
+      ],
+      "careTips": [
+        "Provide suitable sunlight and water.",
+        "Maintain good growing conditions."
+      ],
+      "isHealthy": true
+    },
+    {
+      "cropCode": "SOYBEAN",
+      "mlClassLabel": "Soybean___healthy",
+      "name": "Healthy Soybean",
+      "description": "The soybean plant shows no visible symptoms of the diseases included in the model.",
+      "symptoms": [
+        "Leaves appear normal and green.",
+        "No visible signs of disease."
+      ],
+      "causes": [],
+      "treatment": [],
+      "prevention": [
+        "Use healthy seeds.",
+        "Maintain proper field sanitation.",
+        "Monitor the crop regularly."
+      ],
+      "careTips": [
+        "Provide suitable water and sunlight.",
+        "Maintain proper growing conditions."
+      ],
+      "isHealthy": true
+    },
+    {
+      "cropCode": "ORANGE",
+      "mlClassLabel": "Orange___Haunglongbing_(Citrus_greening)",
+      "name": "Citrus Greening",
+      "description": "Citrus greening is a serious disease that affects citrus plants and can reduce fruit quality and production.",
+      "symptoms": [
+        "Yellowing of leaves with uneven patterns",
+        "Uneven or poorly developed fruits",
+        "Reduced plant growth"
+      ],
+      "causes": [
+        "Caused by a bacterium associated with citrus greening disease.",
+        "Spread mainly by infected Asian citrus psyllids."
+      ],
+      "treatment": [
+        "There is no known cure for infected trees.",
+        "Consult local agricultural experts for disease management."
+      ],
+      "prevention": [
+        "Use certified disease-free planting material.",
+        "Monitor citrus plants regularly.",
+        "Follow local agricultural guidance for vector management."
+      ],
+      "careTips": [
+        "Check leaves and fruits for unusual changes.",
+        "Remove infected trees only under appropriate agricultural guidance."
       ],
       "isHealthy": false
     }
