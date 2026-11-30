@@ -1,4 +1,4 @@
-﻿package com.example.leafdoc.service;
+package com.example.leafdoc.service;
 
 import com.example.leafdoc.DTO.catalog.CropCatalogEntry;
 import com.example.leafdoc.DTO.catalog.DiseaseCatalogDocument;
