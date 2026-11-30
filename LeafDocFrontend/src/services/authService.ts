@@ -47,7 +47,7 @@ export async function login(email: string, password: string) {
 
 export async function verifyEmail(token: string) {
   return request(`/auth/verify-email?token=${encodeURIComponent(token)}`, {
-    method: 'GET',
+    method: 'POST',
   })
 }
 
