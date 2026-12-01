@@ -31,7 +31,7 @@ public class DiseaseCatalogImportService {
 
     @Transactional
     public void importCatalog(boolean updateExisting) {
-    
+
         DiseaseCatalogDocument catalog = readCatalog();
         Map<String, Crop> cropMap = importCrops(
                 catalog.crops(), updateExisting
