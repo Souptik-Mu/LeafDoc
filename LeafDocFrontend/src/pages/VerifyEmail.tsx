@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, Leaf, LoaderCircle, XCircle } from 'lucide-react'
 import { verifyEmail } from '../services/authService'
 import './Auth.css'
 
+const called = useRef(false)
 function VerifyEmail() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
@@ -11,6 +12,8 @@ function VerifyEmail() {
   const [message, setMessage] = useState('Verifying your email address...')
 
   useEffect(() => {
+    if (called.current) return
+    called.current = true
     const token = params.get('token')
     if (!token) {
       setStatus('error')
