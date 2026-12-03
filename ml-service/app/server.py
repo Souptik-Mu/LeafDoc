@@ -111,13 +111,17 @@ class Server:
                 inputSize=self.model.INPUT_SIZE,
             )
 
+            response_data = PredictionResponseDTO(
+               predictionStatus="SUCCESS",
+               prediction=prediction,
+               modelInfo=model_info,
+            )
             return JSONResponse(
-                status_code=200,
-                content=PredictionResponseDTO(
-                    predictionStatus="SUCCESS",
-                    prediction=prediction,
-                    modelInfo=model_info,
-                ),
+               status_code=200,
+               content=response_data.model_dump(
+               mode="json",
+               by_alias=True,
+               ),
             )
         except ValueError as exc:
             raise HTTPException(
