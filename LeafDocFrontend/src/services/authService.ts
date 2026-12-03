@@ -54,3 +54,26 @@ export async function verifyEmail(token: string) {
 export async function getCurrentUser() {
   return request('/auth/me', { method: 'GET' })
 }
+
+export async function logout() {
+  const token = localStorage.getItem('token')
+
+  try {
+    const response = await fetch('http://localhost:8080/api/auth/logout', {
+      method: 'POST',
+      credentials: 'include',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+    })
+
+    if (!response.ok) {
+      throw new Error('Logout failed. Please try again.')
+    }
+  } finally {
+    localStorage.removeItem('token')
+    localStorage.removeItem('user')
+    sessionStorage.clear()
+  }
+}
