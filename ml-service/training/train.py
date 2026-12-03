@@ -4,6 +4,8 @@ from pathlib import Path
 
 import torch
 import torch.nn as nn
+import matplotlib.pyplot as plt
+
 from torch.utils.data import DataLoader
 from torchvision import datasets, transforms, models
 from sklearn.model_selection import train_test_split
@@ -83,6 +85,9 @@ def main():
 
     torch.manual_seed(SEED)
 
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(SEED)
+
     if not DATASET_DIR.is_dir():
         raise FileNotFoundError(
             f"Dataset folder not found: {DATASET_DIR}"
@@ -97,6 +102,10 @@ def main():
     print("Using device:", device)
     print("Dataset path:", DATASET_DIR)
     print("Loading dataset...")
+
+    # --------------------------------------------------
+    # 4. IMAGE TRANSFORMS
+    # --------------------------------------------------
 
     train_transform = transforms.Compose([
         transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
@@ -127,7 +136,10 @@ def main():
         transform=val_transform,
     )
 
-    # Check selected classes
+    # --------------------------------------------------
+    # 5. CHECK SELECTED CLASSES
+    # --------------------------------------------------
+
     missing_classes = [
         name for name in CLASSES
         if name not in train_full_dataset.class_to_idx
@@ -138,13 +150,12 @@ def main():
             f"Missing dataset classes: {missing_classes}"
         )
 
-    # Map selected classes to output labels
     class_to_new_index = {
         class_name: index
         for index, class_name in enumerate(CLASSES)
     }
 
-    # Select images belonging to selected classes
+    # Select images belonging to the 23 classes
     selected_indices = [
         index
         for index, (_, original_label) in enumerate(
@@ -154,7 +165,7 @@ def main():
         in class_to_new_index
     ]
 
-    # Create labels in the selected class order
+    # Convert original labels into selected class labels
     selected_labels = [
         class_to_new_index[
             train_full_dataset.classes[
@@ -168,13 +179,14 @@ def main():
     print("Selected classes:", len(CLASSES))
     print("Selected images:", len(selected_indices))
 
-    # Check that every class has enough images for stratification
+    # Check class distribution
     class_counts = {
         class_name: selected_labels.count(index)
         for index, class_name in enumerate(CLASSES)
     }
 
     for class_name, count in class_counts.items():
+
         print(f"{class_name}: {count} images")
 
         if count < 2:
@@ -182,15 +194,39 @@ def main():
                 f"Not enough images for class: {class_name}"
             )
 
-    # Split data while preserving class proportions
-    train_indices, val_indices = train_test_split(
-        list(range(len(selected_indices))),
-        test_size=0.2,
+    # --------------------------------------------------
+    # 6. STRATIFIED 70/15/15 DATASET SPLIT
+    # --------------------------------------------------
+
+    all_indices = list(range(len(selected_indices)))
+
+    # 70% training and 30% temporary data
+    train_indices, temp_indices = train_test_split(
+        all_indices,
+        test_size=0.30,
         random_state=SEED,
         stratify=selected_labels,
     )
 
-    # Custom dataset with remapped labels
+    # Split temporary data into 15% validation and 15% testing
+    temp_labels = [
+        selected_labels[index]
+        for index in temp_indices
+    ]
+
+    val_indices, test_indices = train_test_split(
+        temp_indices,
+        test_size=0.50,
+        random_state=SEED,
+        stratify=temp_labels,
+    )
+
+    print("\nDataset split completed.")
+
+    # --------------------------------------------------
+    # 7. CUSTOM DATASET
+    # --------------------------------------------------
+
     class PlantDiseaseDataset(torch.utils.data.Dataset):
 
         def __init__(self, indices, source_dataset):
@@ -201,10 +237,15 @@ def main():
             return len(self.indices)
 
         def __getitem__(self, item):
+
             selected_position = self.indices[item]
-            original_index = selected_indices[selected_position]
+
+            original_index = selected_indices[
+                selected_position
+            ]
 
             image, _ = self.source_dataset[original_index]
+
             label = selected_labels[selected_position]
 
             return image, label
@@ -218,6 +259,15 @@ def main():
         val_indices,
         val_full_dataset,
     )
+
+    test_dataset = PlantDiseaseDataset(
+        test_indices,
+        val_full_dataset,
+    )
+
+    # --------------------------------------------------
+    # 8. DATA LOADERS
+    # --------------------------------------------------
 
     train_loader = DataLoader(
         train_dataset,
@@ -233,16 +283,33 @@ def main():
         num_workers=0,
     )
 
-    print("Training images:", len(train_dataset))
+    test_loader = DataLoader(
+        test_dataset,
+        batch_size=BATCH_SIZE,
+        shuffle=False,
+        num_workers=0,
+    )
+
+    print("\nTraining images:", len(train_dataset))
     print("Validation images:", len(val_dataset))
+    print("Testing images:", len(test_dataset))
+
+    # Save class labels before training
+    with open(
+        MODEL_DIR / "class_names.json",
+        "w",
+        encoding="utf-8",
+    ) as file:
+        json.dump(CLASSES, file, indent=4)
 
     # --------------------------------------------------
-    # 4. LOAD MOBILENETV2
+    # 9. LOAD MOBILENETV2
     # --------------------------------------------------
 
-    print("Loading pretrained MobileNetV2...")
+    print("\nLoading pretrained MobileNetV2...")
 
     weights = models.MobileNet_V2_Weights.DEFAULT
+
     model = models.mobilenet_v2(weights=weights)
 
     # Freeze pretrained feature extraction layers
@@ -265,14 +332,23 @@ def main():
     )
 
     # --------------------------------------------------
-    # 5. TRAIN AND VALIDATE
+    # 10. TRAIN AND VALIDATE
     # --------------------------------------------------
 
-    best_accuracy = 0.0
+    best_accuracy = -1.0
+
+    history = {
+        "train_loss": [],
+        "val_loss": [],
+        "val_accuracy": [],
+    }
 
     for epoch in range(EPOCHS):
 
+        # ---------------- TRAINING ----------------
+
         model.train()
+
         total_loss = 0.0
 
         for images, labels in train_loader:
@@ -283,21 +359,26 @@ def main():
             optimizer.zero_grad()
 
             outputs = model(images)
+
             loss = criterion(outputs, labels)
 
             loss.backward()
+
             optimizer.step()
 
             total_loss += loss.item() * images.size(0)
 
         average_loss = total_loss / len(train_dataset)
 
+        # ---------------- VALIDATION ----------------
+
         model.eval()
 
         correct = 0
         total = 0
+        total_val_loss = 0.0
 
-        with torch.no_grad():
+        with torch.inference_mode():
 
             for images, labels in val_loader:
 
@@ -305,7 +386,14 @@ def main():
                 labels = labels.to(device)
 
                 outputs = model(images)
+
                 predictions = outputs.argmax(dim=1)
+
+                val_loss = criterion(outputs, labels)
+
+                total_val_loss += (
+                    val_loss.item() * images.size(0)
+                )
 
                 correct += (
                     predictions == labels
@@ -315,14 +403,25 @@ def main():
 
         accuracy = correct / total if total else 0.0
 
-        print(
-            f"Epoch {epoch + 1}/{EPOCHS} | "
-            f"Loss: {average_loss:.4f} | "
-            f"Validation accuracy: {accuracy:.2%}"
+        average_val_loss = (
+            total_val_loss / len(val_dataset)
         )
 
-        # Save best model weights
+        # Store epoch results
+        history["train_loss"].append(average_loss)
+        history["val_loss"].append(average_val_loss)
+        history["val_accuracy"].append(accuracy)
+
+        print(
+            f"Epoch {epoch + 1}/{EPOCHS} | "
+            f"Training Loss: {average_loss:.4f} | "
+            f"Validation Loss: {average_val_loss:.4f} | "
+            f"Validation Accuracy: {accuracy:.2%}"
+        )
+
+        # Save the best model using validation accuracy
         if accuracy > best_accuracy:
+
             best_accuracy = accuracy
 
             torch.save(
@@ -331,20 +430,131 @@ def main():
             )
 
     # --------------------------------------------------
-    # 6. SAVE CLASS LABELS
+    # 11. SAVE TRAINING HISTORY
     # --------------------------------------------------
 
     with open(
-        MODEL_DIR / "class_names.json",
+        MODEL_DIR / "training_history.json",
         "w",
         encoding="utf-8",
     ) as file:
-        json.dump(CLASSES, file, indent=4)
+        json.dump(history, file, indent=4)
 
-    print("\nTraining completed.")
-    print("Best validation accuracy:", f"{best_accuracy:.2%}")
-    print("Model saved to:", MODEL_DIR / "plant_disease_model.pth")
-    print("Class names saved to:", MODEL_DIR / "class_names.json")
+    # --------------------------------------------------
+    # 12. GENERATE LOSS GRAPH
+    # --------------------------------------------------
+
+    epochs = range(1, EPOCHS + 1)
+
+    plt.figure(figsize=(8, 5))
+
+    plt.plot(
+        epochs,
+        history["train_loss"],
+        label="Training Loss",
+    )
+
+    plt.plot(
+        epochs,
+        history["val_loss"],
+        label="Validation Loss",
+    )
+
+    plt.xlabel("Epoch")
+    plt.ylabel("Loss")
+    plt.title("Training and Validation Loss")
+
+    plt.xticks(list(epochs))
+
+    plt.legend()
+    plt.grid(True)
+
+    plt.savefig(
+        MODEL_DIR / "loss_graph.png",
+        dpi=300,
+        bbox_inches="tight",
+    )
+
+    plt.close()
+
+    # --------------------------------------------------
+    # 13. FINAL TEST SET EVALUATION
+    # --------------------------------------------------
+
+    print("\nEvaluating best model on independent test set...")
+
+    best_state = torch.load(
+        MODEL_DIR / "plant_disease_model.pth",
+        map_location=device,
+        weights_only=True,
+    )
+
+    model.load_state_dict(best_state)
+    model.eval()
+
+    test_correct = 0
+    test_total = 0
+
+    with torch.inference_mode():
+
+        for images, labels in test_loader:
+
+            images = images.to(device)
+            labels = labels.to(device)
+
+            outputs = model(images)
+
+            predictions = outputs.argmax(dim=1)
+
+            test_correct += (
+                predictions == labels
+            ).sum().item()
+
+            test_total += labels.size(0)
+
+    test_accuracy = (
+        test_correct / test_total
+        if test_total else 0.0
+    )
+
+    print("\nFinal Evaluation Results")
+    print("------------------------")
+
+    print(
+        "Best Validation Accuracy:",
+        f"{best_accuracy:.2%}",
+    )
+
+    print(
+        "Independent Test Accuracy:",
+        f"{test_accuracy:.2%}",
+    )
+
+    # --------------------------------------------------
+    # 14. TRAINING COMPLETED
+    # --------------------------------------------------
+
+    print("\nTraining completed successfully.")
+
+    print(
+        "Model saved to:",
+        MODEL_DIR / "plant_disease_model.pth",
+    )
+
+    print(
+        "Class names saved to:",
+        MODEL_DIR / "class_names.json",
+    )
+
+    print(
+        "Training history saved to:",
+        MODEL_DIR / "training_history.json",
+    )
+
+    print(
+        "Loss graph saved to:",
+        MODEL_DIR / "loss_graph.png",
+    )
 
 
 if __name__ == "__main__":

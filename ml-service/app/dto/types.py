@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, Field
 
 class PredictionItemDTO(BaseModel):
-    class_label: str = Field(alias="classLabel")
+    class_label: str = Field(alias="mlClassLabel")
     score: float = Field(alias="confidenceScore",ge=0.0, le=1.0)
 
 class ModelInfoDTO(BaseModel):
