@@ -1,5 +1,6 @@
 
 import { Link } from 'react-router-dom'
+import LandingFooter from '../components/LandingFooter'
 import {
   ArrowUpRight,
   Leaf,
@@ -303,6 +304,8 @@ function Landing() {
           </div>
         </section>
       </main>
+
+      <LandingFooter />
     </div>
   )
 }
