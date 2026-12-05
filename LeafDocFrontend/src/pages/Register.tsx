@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
-import { Leaf, UserRound, Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle2 } from 'lucide-react'
+import { UserRound, Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle2 } from 'lucide-react'
+import leafdocLogo from '../assets/LEAFDOC ICON IMAGE.jpeg'
 import { register } from '../services/authService'
 import './Auth.css'
 
@@ -41,7 +42,7 @@ function Register() {
   return (
     <main className="auth-page">
       <section className="auth-visual">
-        <div className="auth-brand"><span className="brand-mark"><Leaf size={22} /></span> LEAFDOC</div>
+        <div className="auth-brand"><img className="auth-logo" src={leafdocLogo} alt="LeafDoc logo" /><span>LEAFDOC</span></div>
         <div className="auth-visual-copy">
           <span className="auth-kicker">YOUR PERSONAL PLANT COMPANION</span>
           <h1>Make room for<br /><em>something green.</em></h1>
@@ -51,7 +52,7 @@ function Register() {
       </section>
 
       <section className="auth-panel">
-        <div className="auth-mobile-brand"><Leaf size={22} /> LEAFDOC</div>
+        <div className="auth-mobile-brand"><img className="auth-logo" src={leafdocLogo} alt="LeafDoc logo" /><span>LEAFDOC</span></div>
         <div className="auth-form-wrap">
           {submitted ? (
             <div className="auth-success">

@@ -54,3 +54,7 @@ export async function verifyEmail(token: string) {
 export async function getCurrentUser() {
   return request('/auth/me', { method: 'GET' })
 }
+
+export async function logout() {
+  return request('/auth/logout', { method: 'POST' })
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { CheckCircle2, Leaf, LoaderCircle, XCircle } from 'lucide-react'
+import { CheckCircle2, LoaderCircle, XCircle } from 'lucide-react'
+import leafdocLogo from '../assets/LEAFDOC ICON IMAGE.jpeg'
 import { verifyEmail } from '../services/authService'
 import './Auth.css'
 
@@ -33,7 +34,7 @@ function VerifyEmail() {
   return (
     <main className="verify-page">
       <div className="verify-card">
-        <div className="auth-mobile-brand"><Leaf size={22} /> LEAFDOC</div>
+        <div className="auth-mobile-brand"><img className="auth-logo" src={leafdocLogo} alt="LeafDoc logo" /><span>LEAFDOC</span></div>
         <div className={`verify-icon ${status}`}>
           {status === 'loading' && <LoaderCircle className="spin" size={34} />}
           {status === 'success' && <CheckCircle2 size={34} />}
