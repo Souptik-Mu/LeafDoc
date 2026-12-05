@@ -106,7 +106,7 @@ class PlantDiseaseModel:
         # Return prediction results
         return [
             PredictionItemDTO(
-                classLabel=self.class_names[index],
+                mlClassLabel=self.class_names[index],
                 confidenceScore=round(score, 4)
             )
             for score, index in zip(scores, indices)
