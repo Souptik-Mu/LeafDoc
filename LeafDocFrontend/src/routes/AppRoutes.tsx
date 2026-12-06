@@ -1,6 +1,6 @@
 
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { BookOpen, Heart, Settings, Sprout, UploadCloud, UserRound } from 'lucide-react'
+import { BookOpen, Settings, Sprout, UploadCloud, UserRound } from 'lucide-react'
 
 import Dashboard from '../pages/Dashboard'
 import SimplePage from '../pages/SimplePage'
@@ -8,14 +8,13 @@ import SimplePage from '../pages/SimplePage'
 import myGardenPageImage from '../assets/MY GARDEN PAGE IMAGE.jpg'
 import leafAnalysisStagesImage from '../assets/LEAF ANALYSIS PAGE.jpg'
 import analysisHistoryImage from '../assets/ANALYSIS HISTORY PAGE IMAGE.jpg'
-import favouritesImage from '../assets/FAVOURITES.jpeg'
 import profileImage from '../assets/PROFILE.jpeg'
 import settingsImage from '../assets/SETTINGS.jpeg'
 
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      {/* <Route path="/" element={<Navigate to="/dashboard" replace />} /> */}
 
       <Route path="/dashboard" element={<Dashboard />} />
 
@@ -62,19 +61,6 @@ function AppRoutes() {
             icon={<BookOpen />}
             bannerImage={analysisHistoryImage}
             bannerAlt="A collection of different indoor plants arranged together in natural sunlight"
-          />
-        }
-      />
-
-      <Route
-        path="/favourites"
-        element={
-          <SimplePage
-            title="Favourites"
-            subtitle="Keep your favourite plant information close."
-            icon={<Heart />}
-            bannerImage={favouritesImage}
-            bannerAlt="A beautiful collection of favourite potted plants in a bright home garden"
           />
         }
       />

@@ -1,7 +1,7 @@
 
 import { Link } from 'react-router-dom'
 import { Leaf, ArrowUpRight } from 'lucide-react'
-import logo from '../assets/logo.png'
+import logo from '../assets/LEAFDOC ICON IMAGE.jpeg'
 import './LandingFooter.css'
 
 function LandingFooter() {
