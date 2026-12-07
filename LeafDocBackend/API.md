@@ -1,4 +1,4 @@
-# LeafDoc Backend API Reference
+_# LeafDoc Backend API Reference
 
 This document describes the REST endpoints implemented in the supplied backend source snapshot.
 
@@ -724,4 +724,4 @@ Values below are from the supplied `application.properties`; environment variabl
 | `app.image.allowed-types` | `image/png,image/jpeg,image/webp` |
 | `supabase.bucket` | `Leafdoc_Image` |
 
-Database, mail, JWT secret, ML service key, and Supabase credentials are supplied through environment configuration and are intentionally not reproduced here.
+Database, mail, JWT secret, ML service key, and Supabase credentials are supplied through environment configuration and are intentionally not reproduced here._
