@@ -1,5 +1,6 @@
 package com.example.leafdoc.util;
 
+import jakarta.annotation.PostConstruct;
 import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
@@ -10,9 +11,11 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 @Component
 public class ImageValidator {
@@ -21,7 +24,19 @@ public class ImageValidator {
     private DataSize maxFileSize;
 
     @Value("${app.image.allowed-types}")
+    private String allowedTypesProperty;
+
     private Set<String> allowedFileTypes;
+
+    @PostConstruct
+    public void init() {
+        allowedFileTypes = Arrays.stream(
+                        allowedTypesProperty.split(",")
+                )
+                .map(String::trim)
+                .map(type -> type.toLowerCase(Locale.ROOT))
+                .collect(Collectors.toSet());
+    }
 
     private final Map<String, Set<String>> MIME_EXTENSIONS = Map.of(
             "image/jpeg", Set.of("jpg", "jpeg"),
@@ -60,9 +75,14 @@ public class ImageValidator {
         String fileName = sanitizeFilename(file.getOriginalFilename());
         var extension = getExtension(fileName);
         String detectedType = detectContentType(file);
+        String declaredType = file.getContentType();
+
+        if (declaredType != null) {
+            declaredType = declaredType.toLowerCase(Locale.ROOT).trim();
+        }
 
         if (detectedType == null
-                || !detectedType.equals(file.getContentType())
+                || !detectedType.equals(declaredType)
                 || !allowedFileTypes.contains(detectedType)
                 || !MIME_EXTENSIONS.getOrDefault(detectedType, Set.of())
                 .contains(extension)) {
