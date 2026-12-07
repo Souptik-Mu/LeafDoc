@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import type { FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { UserRound, Lock, Eye, EyeOff, ArrowRight } from 'lucide-react'
 import leafdocLogo from '../assets/LEAFDOC ICON IMAGE.jpeg'
-import { login } from '../services/authService'
+import { useAuth } from '../context/AuthContext'
+import { getErrorMessage } from '../api/axios'
 import './Auth.css'
 
 function Login() {
@@ -13,16 +14,19 @@ function Login() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState('')
   const navigate = useNavigate()
+  const location = useLocation()
+  const { login } = useAuth()
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
     setError('')
     setLoading(true)
     try {
-      await login(email.trim().toLowerCase(), password)
-      navigate('/dashboard', { replace: true })
+      await login({ email: email.trim().toLowerCase(), password })
+      const from = (location.state as { from?: string } | null)?.from ?? '/dashboard'
+      navigate(from, { replace: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to sign in. Please try again.')
+      setError(getErrorMessage(err, 'Unable to sign in. Please try again.'))
     } finally {
       setLoading(false)
     }

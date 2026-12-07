@@ -1,42 +1,26 @@
-const API_BASE_URL = 'http://localhost:8080/api'
+import { api } from '../api/axios'
+import type { Page } from '../types/page'
+import type { ScanHistoryItem, ScanResponse } from '../types/scan'
 
-export type ScanResult = {
-  cropName?: string | null
-  disease?: {
-    name?: string
-    description?: string
-    symptoms?: string[]
-    causes?: string[]
-    treatment?: string[]
-    prevention?: string[]
-    careTips?: string[]
-  } | null
-  scanStatus?: string
-  healthy?: boolean
-  imageUrl?: string
-  createdAt?: string
-}
+export const scanService = {
+  async create(image: File): Promise<ScanResponse> {
+    const form = new FormData()
+    form.append('image', image) // the backend expects the part name "image"
+    const res = await api.post<ScanResponse>('/scan', form)
+    return res.data
+  },
 
-export async function analyseLeaf(image: File): Promise<ScanResult> {
-  const formData = new FormData()
-  formData.append('image', image)
+  async list(page = 0, size = 10): Promise<Page<ScanHistoryItem>> {
+    const res = await api.get<Page<ScanHistoryItem>>('/scan', { params: { page, size } })
+    return res.data
+  },
 
-  const response = await fetch(`${API_BASE_URL}/scan`, {
-    method: 'POST',
-    credentials: 'include',
-    body: formData,
-  })
+  async get(id: number): Promise<ScanResponse> {
+    const res = await api.get<ScanResponse>(`/scan/${id}`)
+    return res.data
+  },
 
-  if (!response.ok) {
-    let message = 'Unable to analyse this image. Please try another clear leaf photo.'
-    try {
-      const data = await response.json()
-      message = data.message || data.error || message
-    } catch {
-      // The backend may return an empty error response.
-    }
-    throw new Error(message)
-  }
-
-  return response.json()
+  async remove(id: number): Promise<void> {
+    await api.delete(`/scan/${id}`)
+  },
 }

@@ -4,7 +4,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 
 import leafdocIcon from '../assets/LEAFDOC ICON IMAGE.jpeg'
 import { navigation, personalNavigation } from '../data/NavigationData'
-import { logout } from '../services/authService'
+import { useAuth } from '../context/AuthContext'
 
 type SidebarProps = {
   menuOpen: boolean
@@ -13,6 +13,7 @@ type SidebarProps = {
 
 function Sidebar({ menuOpen, onNavigate }: SidebarProps) {
   const navigate = useNavigate()
+  const { logout } = useAuth()
   const [loggingOut, setLoggingOut] = useState(false)
 
   async function handleLogout() {
@@ -20,11 +21,7 @@ function Sidebar({ menuOpen, onNavigate }: SidebarProps) {
     setLoggingOut(true)
     try {
       await logout()
-    } catch {
-      // Continue to login if the server session has already expired.
     } finally {
-      localStorage.removeItem('leafdoc_user')
-      sessionStorage.removeItem('leafdoc_user')
       setLoggingOut(false)
       onNavigate()
       navigate('/login', { replace: true })
@@ -66,8 +63,6 @@ function Sidebar({ menuOpen, onNavigate }: SidebarProps) {
       </div>
 
       <div className="sidebar-bottom">
-        
-
         <NavLink to="/profile" className="sidebar-user" onClick={onNavigate}>
           <div className="user-avatar">P</div>
           <div><strong>Plant Lover</strong><span>My LEAFDOC space</span></div>

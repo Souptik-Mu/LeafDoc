@@ -3,10 +3,12 @@ import type { FormEvent } from 'react'
 import { Link } from 'react-router-dom'
 import { UserRound, Mail, Lock, Eye, EyeOff, ArrowRight, CheckCircle2 } from 'lucide-react'
 import leafdocLogo from '../assets/LEAFDOC ICON IMAGE.jpeg'
-import { register } from '../services/authService'
+import { useAuth } from '../context/AuthContext'
+import { getErrorMessage } from '../api/axios'
 import './Auth.css'
 
 function Register() {
+  const { register } = useAuth()
   const [name, setName] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -33,7 +35,7 @@ function Register() {
       await register({ name: name.trim(), email: email.trim().toLowerCase(), password })
       setSubmitted(true)
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to create your account.')
+      setError(getErrorMessage(err, 'Unable to create your account.'))
     } finally {
       setLoading(false)
     }
@@ -60,7 +62,7 @@ function Register() {
               <span className="auth-kicker">ONE LAST STEP</span>
               <h2>Check your inbox</h2>
               <p className="auth-subtitle">We've sent a verification link to <strong>{email}</strong>.</p>
-              <p className="auth-subtitle">Open that email and click <strong>Verify Email</strong> to activate your LeafDoc account. The link expires in 15 minutes.</p>
+              <p className="auth-subtitle">Open that email and click <strong>Verify Email</strong> to activate your LeafDoc account. The link expires in 30 minutes.</p>
               <Link className="auth-submit auth-submit-link" to="/login">Back to sign in <ArrowRight size={17} /></Link>
             </div>
           ) : (
