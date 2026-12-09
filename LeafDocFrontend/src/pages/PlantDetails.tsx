@@ -31,6 +31,7 @@ export default function PlantDetails() {
 
     try {
       setError('')
+
       const [plantData, imageData] = await Promise.all([
         plantApi.getPlant(plantId),
         plantApi.getPlantImages(plantId),
@@ -82,8 +83,14 @@ export default function PlantDetails() {
 
     try {
       setError('')
+      setSuccess('')
+
       await plantApi.deletePlantImage(plantId, imageId)
-      setImages(current => current.filter(image => image.id !== imageId))
+
+      setImages(current =>
+        current.filter(image => image.id !== imageId)
+      )
+
       setSuccess('Plant photo deleted successfully.')
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to delete this photo.'))
@@ -102,7 +109,11 @@ export default function PlantDetails() {
     return (
       <section className="simple-page">
         <p className="plant-details-error">{error || 'Plant not found.'}</p>
-        <button className="plant-back-button" onClick={() => navigate('/garden')}>
+        <button
+          type="button"
+          className="plant-back-button"
+          onClick={() => navigate('/garden')}
+        >
           <ArrowLeft size={17} /> Back to My Garden
         </button>
       </section>
@@ -150,7 +161,7 @@ export default function PlantDetails() {
           {uploading
             ? <LoaderCircle className="spin" size={17} />
             : <ImagePlus size={17} />}
-          {uploading ? 'Uploading...' : 'Upload Photo'}
+          {uploading ? 'Uploading...' : 'Upload More Photos'}
           <input
             type="file"
             accept="image/jpeg,image/png,image/webp"
@@ -161,8 +172,17 @@ export default function PlantDetails() {
         </label>
       </div>
 
-      {error && <p className="plant-details-error" role="alert">{error}</p>}
-      {success && <p className="plant-details-success" role="status">{success}</p>}
+      {error && (
+        <p className="plant-details-error" role="alert">
+          {error}
+        </p>
+      )}
+
+      {success && (
+        <p className="plant-details-success" role="status">
+          {success}
+        </p>
+      )}
 
       {images.length === 0 ? (
         <div className="plant-photos-empty">
@@ -174,9 +194,14 @@ export default function PlantDetails() {
         <div className="plant-photos-grid">
           {images.map(image => (
             <article className="plant-photo-card" key={image.id}>
-              <img src={image.imageUrl} alt={`${plant.nickname} photo`} />
+              <img
+                src={image.imageUrl}
+                alt={`${plant.nickname} photo`}
+              />
+
               <div className="plant-photo-footer">
                 <span>{new Date(image.createdAt).toLocaleString()}</span>
+
                 <button
                   type="button"
                   onClick={() => void handleDeleteImage(image.id)}

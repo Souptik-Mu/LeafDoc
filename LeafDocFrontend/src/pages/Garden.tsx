@@ -1,6 +1,14 @@
 
 import { useEffect, useState, type FormEvent } from 'react'
-import { ArrowRight, Leaf, Plus, Sprout, Trash2, X } from 'lucide-react'
+import {
+  ArrowRight,
+  Leaf,
+  Plus,
+  ScanLine,
+  Sprout,
+  Trash2,
+  X,
+} from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 import { plantApi } from '../api/plantApi'
@@ -33,8 +41,9 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
   const [deletingId, setDeletingId] = useState<number | null>(null)
   const [showForm, setShowForm] = useState(false)
 
-  const [nickname, setNickname] = useState('')
+  const [plantName, setPlantName] = useState('')
   const [cropName, setCropName] = useState(CROPS[0])
+  const [selectedImage, setSelectedImage] = useState<File | null>(null)
 
   const [error, setError] = useState('')
   const [success, setSuccess] = useState('')
@@ -60,15 +69,23 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
   async function handleAddPlant(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
-    const cleanNickname = nickname.trim()
+    const cleanPlantName = plantName.trim()
 
-    if (!cleanNickname) {
-      setError('Please enter a nickname for your plant.')
+    if (!cleanPlantName) {
+      setError('Please enter a name for your plant.')
       return
     }
 
-    if (cleanNickname.length > 20) {
-      setError('Plant nickname must be 20 characters or fewer.')
+    if (cleanPlantName.length > 20) {
+      setError('Plant name must be 20 characters or fewer.')
+      return
+    }
+
+    if (
+      selectedImage &&
+      !['image/jpeg', 'image/png', 'image/webp'].includes(selectedImage.type)
+    ) {
+      setError('Please select a JPG, PNG or WEBP image.')
       return
     }
 
@@ -77,17 +94,67 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
     setSuccess('')
 
     try {
+      // Get the existing plant IDs before creating the new plant.
+      const previousPlants = await plantApi.getMyPlants()
+      const previousIds = new Set(
+        previousPlants.content.map(plant => plant.id)
+      )
+
+      // Create the plant using the existing backend API.
       await plantApi.createPlant({
-        nickname: cleanNickname,
+        nickname: cleanPlantName,
         cropName,
       })
 
-      setNickname('')
+      // Fetch the collection again to identify the newly created plant.
+      const updatedPlants = await plantApi.getMyPlants()
+
+      const createdPlant = updatedPlants.content.find(
+        plant => !previousIds.has(plant.id)
+      )
+
+      setPlants(updatedPlants.content)
+
+      if (!createdPlant) {
+        setError(
+          'Your plant may have been saved, but its ID could not be identified. Please refresh My Garden.'
+        )
+        return
+      }
+
+      // Upload the selected image after the plant has been created.
+      if (selectedImage) {
+        try {
+          await plantApi.uploadPlantImage(createdPlant.id, selectedImage)
+        } catch (imageError) {
+          setPlantName('')
+          setCropName(CROPS[0])
+          setSelectedImage(null)
+          setShowForm(false)
+
+          setError(
+            `Your plant was saved, but its photo could not be uploaded. ${getErrorMessage(
+              imageError,
+              'Please open Plant Details and try uploading the photo again.'
+            )}`
+          )
+          return
+        }
+      }
+
+      // Reset the form and refresh the collection.
+      setPlantName('')
       setCropName(CROPS[0])
+      setSelectedImage(null)
       setShowForm(false)
-      setSuccess('Your plant has been added to My Garden.')
 
       await loadPlants()
+
+      setSuccess(
+        selectedImage
+          ? 'Your plant and its photo have been added successfully.'
+          : 'Your plant has been added to My Garden.'
+      )
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to add this plant.'))
     } finally {
@@ -123,6 +190,10 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
 
   function openPlantDetails(plantId: number) {
     navigate(`/garden/${plantId}`)
+  }
+
+  function openLeafAnalysis() {
+    navigate('/analysis')
   }
 
   return (
@@ -195,17 +266,17 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
               <Sprout size={22} />
               <div>
                 <h3>Add a new plant</h3>
-                <p>Give your plant a name and select its crop type.</p>
+                <p>Enter a plant name, select its crop type and add a photo.</p>
               </div>
             </div>
 
             <div className="garden-form-fields">
               <label>
-                Plant nickname
+                Plant Name
                 <input
                   type="text"
-                  value={nickname}
-                  onChange={event => setNickname(event.target.value)}
+                  value={plantName}
+                  onChange={event => setPlantName(event.target.value)}
                   placeholder="e.g. My Tomato Plant"
                   maxLength={20}
                   required
@@ -228,6 +299,23 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
                 </select>
                 <small>Select the plant's actual crop type.</small>
               </label>
+
+              <label className="garden-image-field">
+                Upload Plant Image
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={event =>
+                    setSelectedImage(event.target.files?.[0] ?? null)
+                  }
+                  disabled={submitting}
+                />
+                <small>
+                  {selectedImage
+                    ? `Selected: ${selectedImage.name}`
+                    : 'Choose a JPG, PNG or WEBP image. Optional.'}
+                </small>
+              </label>
             </div>
 
             <button
@@ -236,7 +324,7 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
               disabled={submitting}
             >
               <Plus size={17} />
-              {submitting ? 'Adding plant...' : 'Save Plant'}
+              {submitting ? 'Saving plant...' : 'Save Plant'}
             </button>
           </form>
         )}
@@ -307,6 +395,15 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
                       onClick={() => openPlantDetails(plant.id)}
                     >
                       View <ArrowRight size={14} />
+                    </button>
+
+                    <button
+                      type="button"
+                      className="garden-analyze-button"
+                      onClick={openLeafAnalysis}
+                    >
+                      <ScanLine size={14} />
+                      Analyze Leaf
                     </button>
 
                     <button

@@ -91,6 +91,7 @@
   font-size: 12px;
   font-weight: 600;
   cursor: pointer;
+  transition: background 0.2s ease;
 }
 
 .plant-upload-button:hover {
@@ -142,6 +143,10 @@
   background: #fffafa;
   color: #a24b4b;
   cursor: pointer;
+}
+
+.plant-photo-footer button:hover {
+  background: #fff0f0;
 }
 
 .plant-photos-empty {
