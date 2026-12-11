@@ -1,47 +1,59 @@
-﻿import json
+﻿
+import json
 from pathlib import Path
+
 import torch
 import torch.nn as nn
-from torchvision import models, transforms # type: ignore
-from PIL import Image
+from torchvision import models, transforms  # type: ignore
+from PIL import Image, ImageStat
+
 from dto.types import PredictionItemDTO
+from ml.image_validator import ImageValidator
+
 class PlantDiseaseModel:
     MODEL_NAME = "LeafDoc-MobileNetV2"
-    MODEL_VERSION = "2.0.0"
+    MODEL_VERSION = "3.0.0"
     INPUT_SIZE = 224
 
-    
-
     def __init__(self):
-
-        # Locate saved model files
         project_root = Path(__file__).resolve().parents[2]
         model_dir = project_root / "models"
 
-        self.model_path = model_dir / "plant_disease_model.pth"
-        self.classes_path = model_dir / "class_names.json"
+        self.model_path = model_dir / "plant_disease_model_v3.pth"
+        self.classes_path = model_dir / "class_names_v3.json"
 
-        # Select CPU or GPU
+        if not self.model_path.exists():
+            raise FileNotFoundError(
+                f"V3 model not found: {self.model_path}"
+            )
+
+        if not self.classes_path.exists():
+            raise FileNotFoundError(
+                f"V3 class names not found: {self.classes_path}"
+            )
+
         self.device = torch.device(
             "cuda" if torch.cuda.is_available() else "cpu"
         )
 
-        # Load class names
         self.class_names = self._load_classes()
-
-        # Load trained model
         self.model = self._load_model()
-
-        # Prepare image transformation
         self.transform = self._build_transform()
+        self.validator = ImageValidator(
+           model=self.model,
+           device=self.device,
+           profile_path=model_dir / "validator_profiles_v1.pth",
+        )
     def _load_classes(self) -> list[str]:
         with open(self.classes_path, "r", encoding="utf-8") as file:
             classes = json.load(file)
-        if not classes:
-          raise ValueError("No model classes found")
-        return classes
-    def _load_model(self):
 
+        if not isinstance(classes, list) or not classes:
+            raise ValueError("Invalid model class names")
+
+        return classes
+
+    def _load_model(self):
         model = models.mobilenet_v2(weights=None)
 
         model.classifier[1] = nn.Linear(
@@ -49,7 +61,6 @@ class PlantDiseaseModel:
             len(self.class_names),
         )
 
-        # Load trained weights
         state = torch.load(
             self.model_path,
             map_location=self.device,
@@ -63,11 +74,8 @@ class PlantDiseaseModel:
         return model
 
     def _build_transform(self):
-
         return transforms.Compose([
-            transforms.Resize(
-                (self.INPUT_SIZE, self.INPUT_SIZE)
-            ),
+            transforms.Resize((self.INPUT_SIZE, self.INPUT_SIZE)),
             transforms.ToTensor(),
             transforms.Normalize(
                 mean=[0.485, 0.456, 0.406],
@@ -75,39 +83,54 @@ class PlantDiseaseModel:
             ),
         ])
 
+    def _validate_image(self, image: Image.Image) -> None:
+        if image.width < 64 or image.height < 64:
+            raise ValueError("Image resolution is too small")
+
+        if image.width * image.height < 4096:
+            raise ValueError("Image contains too few pixels")
+
+        image_rgb = image.convert("RGB")
+        statistics = ImageStat.Stat(image_rgb)
+
+        if max(statistics.stddev) < 5:
+            raise ValueError("Image has insufficient visual variation")
+
+   
     @torch.inference_mode()
     def predict(self, image: Image.Image) -> list[PredictionItemDTO]:
-
-        # Ensure the image has three color channels
         image = image.convert("RGB")
 
-        # Preprocess image
-        image_tensor: torch.Tensor = (
-            self.transform(image).unsqueeze(0).to(self.device)
-        )  # type: ignore
+        self._validate_image(image)
 
-        # Run model prediction
-        outputs: torch.Tensor = self.model(image_tensor)
-        probabilities: torch.Tensor = torch.softmax(outputs, dim=1)
+        image_tensor = (
+            self.transform(image)
+            .unsqueeze(0)
+            .to(self.device)
+        )
 
-        # Ensure probabilities are valid
+        # Validate the image before disease prediction
+        self.validator.validate(image_tensor)
+
+        # Existing V3 disease prediction
+        outputs = self.model(image_tensor)
+        probabilities = torch.softmax(outputs, dim=1)
+
         if not torch.isfinite(probabilities).all().item():
             raise RuntimeError("Invalid prediction probabilities")
 
-        # Get top 3 predictions
         top_values, top_indices = torch.topk(
             probabilities[0],
-            k=min(3, len(self.class_names))
+            k=min(3, len(self.class_names)),
         )
 
-        scores: list[float] = top_values.tolist()  # type: ignore
-        indices: list[int] = top_indices.tolist()  # type: ignore
+        scores = top_values.tolist()
+        indices = top_indices.tolist()
 
-        # Return prediction results
         return [
             PredictionItemDTO(
                 mlClassLabel=self.class_names[index],
-                confidenceScore=round(score, 4)
+                confidenceScore=round(score, 4),
             )
             for score, index in zip(scores, indices)
         ]

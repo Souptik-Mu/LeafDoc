@@ -1,22 +1,23 @@
 
 import json
+import csv
 from pathlib import Path
 
 import torch
 from torch.utils.data import DataLoader, Subset
 from torchvision import datasets, transforms, models
 
-from sklearn.model_selection import train_test_split
 from sklearn.metrics import (
     accuracy_score,
+    balanced_accuracy_score,
     classification_report,
     confusion_matrix,
 )
 
 
-# --------------------------------------------------
+# ==================================================
 # 1. PROJECT PATHS AND SETTINGS
-# --------------------------------------------------
+# ==================================================
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 
@@ -31,12 +32,11 @@ MODEL_DIR = PROJECT_ROOT / "ml-service" / "models"
 
 IMAGE_SIZE = 224
 BATCH_SIZE = 16
-SEED = 42
 
 
-# --------------------------------------------------
-# 2. EVALUATION FUNCTION
-# --------------------------------------------------
+# ==================================================
+# 2. MAIN EVALUATION PIPELINE
+# ==================================================
 
 def main():
 
@@ -47,17 +47,56 @@ def main():
     print("Using device:", device)
     print("Loading dataset...")
 
-    # Load class names used during training
+    if not DATASET_DIR.is_dir():
+        raise FileNotFoundError(
+            f"Dataset directory not found: {DATASET_DIR}"
+        )
+
+    if not MODEL_DIR.is_dir():
+        raise FileNotFoundError(
+            f"Model directory not found: {MODEL_DIR}"
+        )
+
+    # --------------------------------------------------
+    # LOAD V2 CLASS NAMES
+    # --------------------------------------------------
+
+    class_names_path = MODEL_DIR / "class_names_v2.json"
+
+    if not class_names_path.is_file():
+        raise FileNotFoundError(
+            f"V2 class names not found: {class_names_path}"
+        )
+
     with open(
-        MODEL_DIR / "class_names.json",
+        class_names_path,
+        "r",
         encoding="utf-8",
     ) as file:
+
         class_names = json.load(file)
 
-    # Image preprocessing
+    if not isinstance(class_names, list) or not class_names:
+        raise ValueError("Invalid class names file.")
+
+    if len(class_names) != len(set(class_names)):
+        raise ValueError("Duplicate class names found.")
+
+    class_to_model_index = {
+        name: index
+        for index, name in enumerate(class_names)
+    }
+
+    # --------------------------------------------------
+    # LOAD DATASET
+    # --------------------------------------------------
+
     transform = transforms.Compose([
+
         transforms.Resize((IMAGE_SIZE, IMAGE_SIZE)),
+
         transforms.ToTensor(),
+
         transforms.Normalize(
             mean=[0.485, 0.456, 0.406],
             std=[0.229, 0.224, 0.225],
@@ -69,7 +108,6 @@ def main():
         transform=transform,
     )
 
-    # Check that all trained classes exist
     missing_classes = [
         name for name in class_names
         if name not in dataset.class_to_idx
@@ -80,58 +118,86 @@ def main():
             f"Missing dataset classes: {missing_classes}"
         )
 
-    # --------------------------------------------------
-    # 3. SELECT TRAINING CLASSES
-    # --------------------------------------------------
-
+    # Select only classes used during training.
     selected_indices = [
-        i
-        for i, (_, label) in enumerate(dataset.samples)
-        if dataset.classes[label] in class_names
-    ]
-
-    # Remap original ImageFolder labels to model labels
-    selected_labels = [
-        class_names.index(
-            dataset.classes[dataset.samples[i][1]]
-        )
-        for i in selected_indices
+        index
+        for index, (_, label) in enumerate(dataset.samples)
+        if dataset.classes[label] in class_to_model_index
     ]
 
     print("Selected classes:", len(class_names))
     print("Selected images:", len(selected_indices))
 
     # --------------------------------------------------
-    # 4. RECREATE THE SAME 70/15/15 SPLIT
+    # LOAD EXACT TRAINING SPLIT
     # --------------------------------------------------
 
-    all_positions = list(range(len(selected_indices)))
+    split_path = MODEL_DIR / "split_indices_v2.json"
 
-    # 70% training and 30% temporary data
-    train_positions, temp_positions = train_test_split(
-        all_positions,
-        test_size=0.30,
-        random_state=SEED,
-        stratify=selected_labels,
-    )
+    if not split_path.is_file():
+        raise FileNotFoundError(
+            f"Saved dataset split not found: {split_path}"
+        )
 
-    # Divide temporary data into 15% validation and 15% testing
-    temp_labels = [
-        selected_labels[i]
-        for i in temp_positions
+    with open(
+        split_path,
+        "r",
+        encoding="utf-8",
+    ) as file:
+
+        split_data = json.load(file)
+
+    current_image_paths = [
+        str(dataset.samples[index][0])
+        for index in selected_indices
     ]
 
-    val_positions, test_positions = train_test_split(
-        temp_positions,
-        test_size=0.50,
-        random_state=SEED,
-        stratify=temp_labels,
+    if current_image_paths != split_data["image_paths"]:
+        raise ValueError(
+            "Dataset image paths differ from the saved split. "
+            "Check whether the dataset has changed."
+        )
+
+    if class_names != split_data["class_names"]:
+        raise ValueError(
+            "Class names do not match the saved training split."
+        )
+
+    if len(selected_indices) != split_data["dataset_size"]:
+        raise ValueError(
+            "Dataset size does not match the saved training split."
+        )
+
+    train_indices = split_data["train_indices"]
+    validation_indices = split_data["validation_indices"]
+    saved_test_indices = split_data["test_indices"]
+
+    all_split_indices = (
+        train_indices
+        + validation_indices
+        + saved_test_indices
     )
 
-    # Select only independent test images
+    if (
+        len(all_split_indices) != len(set(all_split_indices))
+        or any(
+            index < 0 or index >= len(selected_indices)
+            for index in all_split_indices
+        )
+        or len(all_split_indices) != len(selected_indices)
+        or set(all_split_indices) != set(range(len(selected_indices)))
+    ):
+        raise ValueError(
+            "Invalid or incomplete indices in saved dataset split."
+        )
+
+    if not saved_test_indices:
+        raise ValueError("Saved test set is empty.")
+
+    # Convert selected-list positions to ImageFolder indices.
     test_indices = [
-        selected_indices[i]
-        for i in test_positions
+        selected_indices[index]
+        for index in saved_test_indices
     ]
 
     test_dataset = Subset(
@@ -146,15 +212,16 @@ def main():
         num_workers=0,
     )
 
-    print("Training images:", len(train_positions))
-    print("Validation images:", len(val_positions))
+    print("\nDataset split:")
+    print("Training images:", len(train_indices))
+    print("Validation images:", len(validation_indices))
     print("Independent test images:", len(test_dataset))
 
     # --------------------------------------------------
-    # 5. LOAD TRAINED MOBILENETV2 MODEL
+    # LOAD V2 MOBILENETV2 MODEL
     # --------------------------------------------------
 
-    print("\nLoading trained MobileNetV2 model...")
+    print("\nLoading V2 MobileNetV2 model...")
 
     model = models.mobilenet_v2(weights=None)
 
@@ -163,11 +230,11 @@ def main():
         len(class_names),
     )
 
-    model_path = MODEL_DIR / "plant_disease_model.pth"
+    model_path = MODEL_DIR / "plant_disease_model_v2.pth"
 
     if not model_path.is_file():
         raise FileNotFoundError(
-            f"Trained model not found: {model_path}"
+            f"V2 trained model not found: {model_path}"
         )
 
     state = torch.load(
@@ -181,13 +248,15 @@ def main():
     model.eval()
 
     # --------------------------------------------------
-    # 6. PREDICT ON INDEPENDENT TEST SET
+    # PREDICT ON INDEPENDENT TEST SET
     # --------------------------------------------------
 
     y_true = []
     y_pred = []
+    y_top3 = []
+    confidence_scores = []
 
-    print("\nEvaluating test images...")
+    print("\nEvaluating independent test images...")
 
     with torch.inference_mode():
 
@@ -195,31 +264,63 @@ def main():
 
             images = images.to(device)
 
-            # Convert original dataset labels
-            # into the model's selected class labels
             labels = [
-                class_names.index(
+                class_to_model_index[
                     dataset.classes[label.item()]
-                )
+                ]
                 for label in original_labels
             ]
 
             outputs = model(images)
 
-            predictions = (
-                outputs.argmax(dim=1)
-                .cpu()
-                .tolist()
+            probabilities = torch.softmax(
+                outputs,
+                dim=1,
             )
 
+            predictions = outputs.argmax(dim=1)
+
+            top3_predictions = torch.topk(
+                probabilities,
+                k=min(3, len(class_names)),
+                dim=1,
+            ).indices
+
             y_true.extend(labels)
-            y_pred.extend(predictions)
+
+            y_pred.extend(
+                predictions.cpu().tolist()
+            )
+
+            y_top3.extend(
+                top3_predictions.cpu().tolist()
+            )
+
+            confidence_scores.extend(
+                probabilities.max(dim=1).values.cpu().tolist()
+            )
+
+    if not y_true:
+        raise ValueError("No test predictions were generated.")
 
     # --------------------------------------------------
-    # 7. CALCULATE EVALUATION METRICS
+    # CALCULATE EVALUATION METRICS
     # --------------------------------------------------
 
-    accuracy = accuracy_score(y_true, y_pred)
+    accuracy = accuracy_score(
+        y_true,
+        y_pred,
+    )
+
+    balanced_accuracy = balanced_accuracy_score(
+        y_true,
+        y_pred,
+    )
+
+    top3_accuracy = sum(
+        actual in predicted
+        for actual, predicted in zip(y_true, y_top3)
+    ) / len(y_true)
 
     report_text = classification_report(
         y_true,
@@ -244,51 +345,86 @@ def main():
         labels=list(range(len(class_names))),
     )
 
+    per_class_accuracy = {}
+
+    for index, class_name in enumerate(class_names):
+
+        total_actual = matrix[index].sum()
+
+        per_class_accuracy[class_name] = (
+            float(matrix[index, index] / total_actual)
+            if total_actual > 0
+            else 0.0
+        )
+
+    mean_confidence = (
+        sum(confidence_scores) / len(confidence_scores)
+    )
+
     # --------------------------------------------------
-    # 8. DISPLAY RESULTS
+    # DISPLAY RESULTS
     # --------------------------------------------------
 
-    print("\nIndependent Test Set Evaluation Results")
-    print("----------------------------------------")
+    print("\nV2 Independent Test Set Results")
+    print("--------------------------------")
 
     print(f"Test images: {len(test_dataset)}")
     print(f"Accuracy: {accuracy:.2%}")
+    print(f"Balanced Accuracy: {balanced_accuracy:.2%}")
+    print(f"Top-3 Accuracy: {top3_accuracy:.2%}")
+    print(f"Mean Prediction Confidence: {mean_confidence:.2%}")
 
     print("\nPrecision, Recall and F1-score:")
     print(report_text)
+
+    print("\nPer-class Accuracy:")
+
+    for class_name, score in per_class_accuracy.items():
+        print(f"{class_name}: {score:.2%}")
 
     print("\nConfusion Matrix:")
     print(matrix)
 
     # --------------------------------------------------
-    # 9. SAVE EVALUATION RESULTS
+    # SAVE V2 EVALUATION RESULTS
     # --------------------------------------------------
 
     evaluation_results = {
-        "evaluation_type": "Independent Test Set",
+        "evaluation_type": "V2 Independent Test Set",
+        "model": "MobileNetV2",
         "test_images": len(test_dataset),
         "number_of_classes": len(class_names),
         "accuracy": accuracy,
+        "balanced_accuracy": balanced_accuracy,
+        "top3_accuracy": top3_accuracy,
+        "mean_prediction_confidence": mean_confidence,
+        "per_class_accuracy": per_class_accuracy,
         "classification_report": report_data,
         "confusion_matrix": matrix.tolist(),
     }
 
+    results_path = MODEL_DIR / "evaluation_report_v2.json"
+
     with open(
-        MODEL_DIR / "evaluation_results.json",
+        results_path,
         "w",
         encoding="utf-8",
     ) as file:
+
         json.dump(
             evaluation_results,
             file,
             indent=4,
         )
 
-    # Save confusion matrix separately as CSV
-    import csv
+    # --------------------------------------------------
+    # SAVE CONFUSION MATRIX CSV
+    # --------------------------------------------------
+
+    csv_path = MODEL_DIR / "confusion_matrix_v2.csv"
 
     with open(
-        MODEL_DIR / "confusion_matrix.csv",
+        csv_path,
         "w",
         newline="",
         encoding="utf-8",
@@ -296,14 +432,18 @@ def main():
 
         writer = csv.writer(file)
 
-        writer.writerow(["Actual / Predicted"] + class_names)
+        writer.writerow(
+            ["Actual / Predicted"] + class_names
+        )
 
         for class_name, row in zip(class_names, matrix):
-            writer.writerow([class_name] + row.tolist())
+            writer.writerow(
+                [class_name] + row.tolist()
+            )
 
-    print("\nEvaluation files saved successfully.")
-    print("Evaluation results:", MODEL_DIR / "evaluation_results.json")
-    print("Confusion matrix:", MODEL_DIR / "confusion_matrix.csv")
+    print("\nV2 evaluation files saved successfully.")
+    print("Evaluation results:", results_path)
+    print("Confusion matrix:", csv_path)
 
 
 if __name__ == "__main__":
