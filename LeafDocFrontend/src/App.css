@@ -113,7 +113,7 @@ button {
   min-height: 47px;
   padding: 0 13px;
   border-radius: 10px;
-  color: #536354;
+  color: #033503;
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
@@ -121,7 +121,7 @@ button {
 }
 
 .nav-link svg {
-  color: #617362;
+  color: #030b03;
   flex-shrink: 0;
 }
 
@@ -163,7 +163,7 @@ button {
   margin-top: auto;
 }
 
-.sidebar-promo {
+/**.sidebar-promo {
   padding: 17px 15px;
   border: 1px solid #e8eee3;
   border-radius: 13px;
@@ -197,7 +197,7 @@ button {
   font-size: 10px;
   line-height: 1.6;
 }
-
+**/
 .sidebar-user {
   display: flex;
   align-items: center;
@@ -510,7 +510,7 @@ button {
 .section-note {
   padding-bottom: 5px;
   color: #929c8e;
-  font-size: 10px;
+  font-size: 20px;
 }
 
 .feature-grid {
@@ -665,7 +665,7 @@ button {
   height: 42px;
   border-radius: 11px;
   background: #e0ead9;
-  color: #62815a;
+  color: #2a7119;
 }
 
 .bottom-feature > div:nth-child(2) {
@@ -674,7 +674,7 @@ button {
 }
 
 .bottom-feature strong {
-  color: #405d40;
+  color: #203820;
   font-family: var(--font-heading);
   font-size: 20px;
   font-weight: 700;
@@ -682,7 +682,7 @@ button {
 
 .bottom-feature p {
   margin: 4px 0 0;
-  color: #82907d;
+  color: #3f981f;
   font-size: 10px;
 }
 
@@ -714,7 +714,7 @@ button {
   border: 1px solid #e4ecdf;
   border-radius: 14px;
   background: #edf3e8;
-  color: #64835b;
+  color: #a3f98c;
 }
 
 .simple-page-icon svg {
@@ -724,7 +724,7 @@ button {
 }
 
 .simple-page-heading .eyebrow {
-  margin-bottom: 5px;
+  margin-bottom: 10px;
 }
 
 .simple-page-heading h1 {
@@ -738,7 +738,7 @@ button {
 
 .simple-page-heading .welcome-description {
   margin-top: 7px;
-  font-size: 11px;
+  font-size: 15px;
 }
 
 .simple-page-banner {
@@ -767,8 +767,8 @@ button {
   inset: 0;
   background: linear-gradient(
     90deg,
-    rgba(31, 57, 38, 0.72),
-    rgba(31, 57, 38, 0.2) 65%,
+    rgba(0, 11, 3, 0.72),
+    rgba(1, 14, 5, 0.2) 65%,
     transparent
   );
 }
@@ -784,7 +784,7 @@ button {
 
 .simple-page-banner-copy > span {
   color: #e1ead9;
-  font-size: 9px;
+  font-size: 20px;
   font-weight: 700;
   letter-spacing: 1.8px;
 }
@@ -822,7 +822,7 @@ button {
 }
 
 .analysis-stage-caption > span {
-  color: #66845e;
+  color: #11230c;
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 2px;
@@ -830,7 +830,7 @@ button {
 
 .analysis-stage-caption h2 {
   margin: 9px 0;
-  color: #294332;
+  color: #0b2c17;
   font-family: var(--font-heading);
   font-size: 34px;
   font-weight: 600;
@@ -840,7 +840,7 @@ button {
 .analysis-stage-caption p {
   max-width: 600px;
   margin: 0 auto;
-  color: #718071;
+  color: #071e07;
   font-size: 14px;
   line-height: 1.7;
 }
@@ -854,7 +854,7 @@ button {
   border: 1px solid #e7ede2;
   border-radius: 12px;
   background: #ffffff;
-  color: #6f8965;
+  color: #0b1507;
 }
 
 .simple-page-note > svg {
@@ -1048,7 +1048,7 @@ button {
   .feature-caption {
     right: 17px;
     bottom: 14px;
-    color: #5c7657;
+    color: #6e8f68;
     font-size: 7px;
   }
 
@@ -1104,7 +1104,7 @@ button {
   }
 
   .simple-page-heading .welcome-description {
-    font-size: 10px;
+    font-size: 15px;
   }
 
   .simple-page-banner {
@@ -1184,3 +1184,208 @@ button {
     font-size: 26px;
   }
 }
+
+/* Requested LeafDoc updates: fixed sidebar logout and leaf image analysis */
+.sidebar-navigation-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  scrollbar-width: thin;
+  scrollbar-color: #dce6d7 transparent;
+}
+.sidebar-navigation-scroll::-webkit-scrollbar { width: 5px; }
+.sidebar-navigation-scroll::-webkit-scrollbar-thumb { border-radius: 8px; background: #dce6d7; }
+.sidebar-bottom { flex: 0 0 auto; margin-top: auto; padding-top: 8px; background: transparent; }
+.sidebar-logout {
+  position: relative;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 13px;
+  margin-top: 10px;
+  border: 1px solid #f0e4e0;
+  border-radius: 9px;
+  background: #fff8f6;
+  color: #a45145;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.sidebar-logout:hover { background: #fff0ed; }
+.sidebar-logout:disabled { opacity: .65; cursor: wait; }
+.sidebar-logout:focus-visible, .profile-logout-panel button:focus-visible { outline: 3px solid #9ab88c; outline-offset: 3px; }
+.spin { animation: leafdoc-spin 1s linear infinite; }
+@keyframes leafdoc-spin { to { transform: rotate(360deg); } }
+.leaf-upload-panel { padding: 23px; margin: 0 0 25px; border: 1px solid #e4ecdf; border-radius: 15px; background: white; box-shadow: 0 8px 28px rgba(43,67,43,.035); }
+.leaf-upload-heading { display: flex; align-items: center; gap: 14px; }
+.leaf-upload-icon { display: grid; flex-shrink: 0; place-items: center; width: 48px; height: 48px; border-radius: 13px; background: #edf3e8; color: #103307; }
+.leaf-upload-heading .eyebrow { margin-bottom: 4px; }
+.leaf-upload-heading h2 { margin: 0; color: #062912; font: 600 27px var(--font-heading); }
+.leaf-upload-heading p { margin: 4px 0 0; color: #113107; font-size: 11px; }
+.leaf-file-input { display: none; }
+.leaf-upload-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin-top: 21px; }
+.leaf-choose-button, .leaf-analyse-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 0 17px; border: 1px solid #dce7d7; border-radius: 8px; background: #f4f7f1; color: #165c10; font-size: 11px; font-weight: 700; cursor: pointer; }
+.leaf-analyse-button { border-color: #9cbc9f; background: #74af7a; color: white; }
+.leaf-analyse-button:disabled { opacity: .65; cursor: wait; }
+.leaf-file-hint { max-width: 260px; overflow: hidden; color: #929e8f; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.leaf-preview { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 17px; color: #6e8068; font-size: 10px; }
+.leaf-preview img { width: 76px; height: 76px; border: 1px solid #e5ece0; border-radius: 9px; object-fit: cover; }
+.leaf-change-image { padding: 7px 10px; border: 1px solid #dce7d7; border-radius: 7px; background: #fff; color: #496b46; cursor: pointer; }
+.leaf-upload-error { margin: 14px 0 0; color: #b44c40; font-size: 11px; }
+.leaf-result { padding: 20px; margin-top: 19px; border: 1px solid #e1eadb; border-radius: 12px; background: #f8faf6; }
+.leaf-result-title { display: flex; align-items: center; gap: 11px; color: #5c8053; }
+.leaf-result-title span { color: #819579; font-size: 15px; font-weight: 800; letter-spacing: 1.5px; }
+.leaf-result-title h3 { margin: 3px 0 0; color: #1b2f22; font: 700 24px var(--font-heading); }
+.leaf-result > p { color: #090e08; font-size: 15px; line-height: 1.7; }
+.leaf-health-status { display: inline-block; padding: 6px 10px; border-radius: 20px; font-size: 15px; font-weight: 700; }
+.leaf-health-status.healthy { background: #e7f3e5; color: #3f7541; }
+.leaf-health-status.attention { background: #fff0df; color: #98652c; }
+.leaf-result-list { margin-top: 15px; color: #1e6116; font-size: 17px; }
+.leaf-result-list ul { padding-left: 18px; margin: 7px 0 0; color: #020902; line-height: 1.8; }
+.profile-logout-panel { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px; margin-top: 23px; border: 1px solid #e7ede2; border-radius: 12px; background: white; }
+.profile-logout-panel strong { color: #405a40; font: 700 20px var(--font-heading); }
+.profile-logout-panel p { margin: 5px 0 0; color: #879184; font-size: 11px; }
+.profile-logout-panel button { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 15px; border: 1px solid #f0deda; border-radius: 8px; background: #fff7f5; color: #a34e42; font-size: 11px; font-weight: 700; cursor: pointer; }
+@media (max-height: 760px) and (min-width: 761px) {
+  .sidebar { padding-top: 18px; padding-bottom: 12px; }
+  .brand { margin-bottom: 20px; }
+  .sidebar-section { margin-bottom: 18px; }
+  .sidebar-promo { padding: 10px 12px; }
+  .promo-icon { width: 30px; height: 30px; margin-bottom: 7px; }
+  .promo-copy { margin-bottom: 0; }
+}
+@media (max-width: 760px) {
+  .sidebar-navigation-scroll { padding-bottom: 5px; }
+  .sidebar-bottom { padding-top: 5px; }
+  .leaf-upload-panel { padding: 17px; }
+  .leaf-upload-actions { align-items: stretch; flex-direction: column; }
+  .leaf-choose-button, .leaf-analyse-button { width: 100%; color: #7ce661;}
+  .leaf-file-hint { max-width: 100%; }
+  .profile-logout-panel { align-items: flex-start; flex-direction: column; }
+}
+
+/* LeafDoc palette themes: four tones sampled from the supplied colour palette. */
+.app-shell {
+  --palette-pale: #e3f9a3;
+  --palette-bright: #d2e600;
+  --palette-lime: #dff769;
+  --palette-olive: #a5e414;
+  --theme-accent: #161702;
+  --theme-soft: #f1f8d8;
+  --theme-border: rgba(90, 128, 0, 0.20);
+}
+
+.app-shell.theme-dashboard {
+  --theme-accent: #0a5d2b;
+  --theme-soft: #e3f9a3;
+  --theme-border: rgba(90, 128, 0, 0.22);
+}
+.app-shell.theme-analysis {
+  --theme-accent: #065938;
+  --theme-soft: #77d792;
+  --theme-border: rgba(32, 37, 3, 0.35);
+}
+.app-shell.theme-garden {
+  --theme-accent: #123216;
+  --theme-soft: #eaee78;
+  --theme-border: rgba(132, 230, 173, 0.32);
+}
+.app-shell.theme-history {
+  --theme-accent: #101602;
+  --theme-soft: #d9eaa8;
+  --theme-border: rgba(90, 128, 0, 0.25);
+}
+.app-shell.theme-favourites {
+  --theme-accent: #789000;
+  --theme-soft: #e7f5b7;
+  --theme-border: rgba(210, 230, 0, 0.38);
+}
+.app-shell.theme-profile {
+  --theme-accent: #5a8000;
+  --theme-soft: #e3f9a3;
+  --theme-border: rgba(90, 128, 0, 0.22);
+}
+.app-shell.theme-settings {
+  --theme-accent: #829000;
+  --theme-soft: #dceba5;
+  --theme-border: rgba(180, 214, 0, 0.34);
+}
+
+/* Each workspace gets its own palette tint while keeping the original layout. */
+.app-shell[class*="theme-"] .main-area { background: color-mix(in srgb, var(--theme-soft) 32%, #ffffff); }
+.app-shell[class*="theme-"] .topbar { border-bottom-color: var(--theme-border); background: color-mix(in srgb, var(--theme-soft) 68%, rgba(255,255,255,.94)); }
+.app-shell[class*="theme-"] .nav-link.active { background: var(--theme-soft); color: var(--theme-accent); }
+.app-shell[class*="theme-"] .nav-link.active svg,
+.app-shell[class*="theme-"] .simple-page-icon,
+.app-shell[class*="theme-"] .eyebrow,
+.app-shell[class*="theme-"] .analysis-stage-caption > span { color: var(--theme-accent); }
+.app-shell[class*="theme-"] .simple-page-icon,
+.app-shell[class*="theme-"] .leaf-upload-icon { background: var(--theme-soft); border-color: var(--theme-border); }
+.app-shell[class*="theme-"] .leaf-upload-panel,
+.app-shell[class*="theme-"] .profile-logout-panel { border-color: var(--theme-border); }
+.app-shell[class*="theme-"]
+.app-shell[class*="theme-"] 
+.app-shell[class*="theme-"] .feature-button { background: var(--theme-accent); }
+.app-shell[class*="theme-"] .leaf-analyse-button:hover,
+.app-shell[class*="theme-"] .leaf-choose-button:hover,
+.app-shell[class*="theme-"] .feature-button:hover { filter: brightness(.92); }
+.app-shell[class*="theme-"] .section-heading h2,
+.app-shell[class*="theme-"] .simple-page-heading h1,
+.app-shell[class*="theme-"] .analysis-stage-caption h2 { color: var(--theme-accent); }
+.app-shell[class*="theme-"] .sidebar { background: color-mix(in srgb, var(--theme-soft) 38%, #ffffff); border-right-color: var(--theme-border); }
+.app-shell[class*="theme-"] .brand-mark,
+.app-shell[class*="theme-"] .user-avatar { background: var(--theme-soft); }
+
+/* Remove the unsupported placeholder panel from non-analysis pages. */
+.simple-page-note { display: none !important; }
+
+
+/* Leaf Analysis illustration placed below the upload and result area */
+.analysis-bottom-image {
+  width: 100%;
+  margin: 34px auto 0;
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--green-light);
+}
+
+.analysis-bottom-image img {
+  width: 100%;
+  height: auto;
+  max-height: 430px;
+  object-fit: contain;
+  object-position: center;
+}
+
+@media (max-width: 600px) {
+  .analysis-bottom-image {
+    margin-top: 24px;
+    border-radius: 12px;
+  }
+}
+
+.history-list { list-style: none; margin: 24px 0; padding: 0; display: grid; gap: 12px; }
+.history-row { display: flex; align-items: center; gap: 16px; padding: 14px 18px; background: #fff; border: 1px solid rgba(0, 0, 0, 0.08); border-radius: 14px; }
+.history-main { flex: 1; display: flex; flex-direction: column; gap: 2px; color: inherit; text-decoration: none; }
+.history-main span { font-size: 13px; opacity: 0.6; }
+.history-note { display: flex; align-items: center; gap: 8px; margin: 20px 0; }
+.history-error { color: #b42318; }
+.history-link { display: inline-flex; align-items: center; gap: 6px; background: none; border: 0; padding: 0; color: #2f6f3e; font: inherit; font-weight: 600; cursor: pointer; text-decoration: none; }
+.history-empty { margin: 24px 0; padding: 28px; text-align: center; background: #fff; border: 1px dashed rgba(0, 0, 0, 0.18); border-radius: 14px; }
+.history-delete { background: none; border: 0; cursor: pointer; color: #b42318; padding: 6px; border-radius: 8px; }
+.history-confirm { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; }
+.history-confirm button, .history-pager button { padding: 6px 12px; border-radius: 8px; border: 1px solid rgba(0, 0, 0, 0.15); background: #fff; cursor: pointer; }
+.history-pager { display: flex; align-items: center; justify-content: center; gap: 14px; margin: 20px 0; }
+.status-badge { padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.status-healthy { background: #e3f4e6; color: #1f6b34; }
+.status-disease_detected { background: #fde8e6; color: #b42318; }
+.status-uncertain { background: #fff3d6; color: #8a5a00; }
+.status-unsupported { background: #ececec; color: #555; }

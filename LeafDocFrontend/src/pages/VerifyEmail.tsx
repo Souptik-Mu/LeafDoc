@@ -1,16 +1,26 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { CheckCircle2, Leaf, LoaderCircle, XCircle } from 'lucide-react'
-import { verifyEmail } from '../services/authService'
+import { CheckCircle2, LoaderCircle, XCircle } from 'lucide-react'
+import leafdocLogo from '../assets/LEAFDOC ICON IMAGE.jpeg'
+import { authApi } from '../api/authApi'
+import { getErrorMessage } from '../api/axios'
+import { useAuth } from '../context/AuthContext'
 import './Auth.css'
 
 function VerifyEmail() {
   const [params] = useSearchParams()
   const navigate = useNavigate()
+  const { refresh } = useAuth()
+  const ran = useRef(false)
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
   const [message, setMessage] = useState('Verifying your email address...')
 
   useEffect(() => {
+    // The token is single-use and StrictMode runs effects twice in dev,
+    // so make sure we only call the API once.
+    if (ran.current) return
+    ran.current = true
+
     const token = params.get('token')
     if (!token) {
       setStatus('error')
@@ -18,7 +28,8 @@ function VerifyEmail() {
       return
     }
 
-    verifyEmail(token)
+    authApi.verifyEmail(token)
+      .then(() => refresh()) // the verify call sets the cookie; tell AuthContext about it
       .then(() => {
         setStatus('success')
         setMessage('Your email has been verified. Your LeafDoc account is ready.')
@@ -26,14 +37,14 @@ function VerifyEmail() {
       })
       .catch(err => {
         setStatus('error')
-        setMessage(err instanceof Error ? err.message : 'This verification link is invalid or has expired.')
+        setMessage(getErrorMessage(err, 'This verification link is invalid or has expired.'))
       })
-  }, [params, navigate])
+  }, [params, navigate, refresh])
 
   return (
     <main className="verify-page">
       <div className="verify-card">
-        <div className="auth-mobile-brand"><Leaf size={22} /> LEAFDOC</div>
+        <div className="auth-mobile-brand"><img className="auth-logo" src={leafdocLogo} alt="LeafDoc logo" /><span>LEAFDOC</span></div>
         <div className={`verify-icon ${status}`}>
           {status === 'loading' && <LoaderCircle className="spin" size={34} />}
           {status === 'success' && <CheckCircle2 size={34} />}

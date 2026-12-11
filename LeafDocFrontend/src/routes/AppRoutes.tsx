@@ -1,110 +1,118 @@
 
 import { Navigate, Route, Routes } from 'react-router-dom'
-import { BookOpen, Heart, Settings, Sprout, UploadCloud, UserRound } from 'lucide-react'
+import { Settings, UserRound } from 'lucide-react'
 
+import AppLayout from '../layouts/AppLayout'
+import ProtectedRoute from './ProtectedRoute'
+
+import Landing from '../pages/Landing'
+import Login from '../pages/Login'
+import Register from '../pages/Register'
+import VerifyEmail from '../pages/VerifyEmail'
 import Dashboard from '../pages/Dashboard'
 import SimplePage from '../pages/SimplePage'
+import Garden from '../pages/Garden'
+import PlantDetails from '../pages/PlantDetails'
+import Analysis from '../pages/Analysis'
+import History from '../pages/History'
+import ScanDetail from '../pages/ScanDetail'
 
 import myGardenPageImage from '../assets/MY GARDEN PAGE IMAGE.jpg'
 import leafAnalysisStagesImage from '../assets/LEAF ANALYSIS PAGE.jpg'
-import analysisHistoryImage from '../assets/ANALYSIS HISTORY PAGE IMAGE.jpg'
-import favouritesImage from '../assets/FAVOURITES.jpeg'
 import profileImage from '../assets/PROFILE.jpeg'
 import settingsImage from '../assets/SETTINGS.jpeg'
 
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Navigate to="/dashboard" replace />} />
+      {/* Public routes */}
+      <Route path="/" element={<Landing />} />
+      <Route path="/login" element={<Login />} />
+      <Route path="/register" element={<Register />} />
+      <Route path="/verify" element={<VerifyEmail />} />
 
-      <Route path="/dashboard" element={<Dashboard />} />
-
+      {/* Protected routes */}
       <Route
-        path="/garden"
         element={
-          <SimplePage
-            title="My Garden"
-            subtitle="A home for every plant you care for."
-            icon={<Sprout />}
-            bannerImage={myGardenPageImage}
-            bannerAlt="A beautiful rooftop garden with potted plants and a cosy seating area"
-          />
+          <ProtectedRoute>
+            <AppLayout />
+          </ProtectedRoute>
         }
-      />
+      >
+        <Route path="/dashboard" element={<Dashboard />} />
 
-      <Route
-        path="/analysis"
-        element={
-          <SimplePage
-            title="Leaf Analysis"
-            subtitle="Upload a leaf photo to explore its health and possible disease."
-            icon={<UploadCloud />}
-            bannerImage={leafAnalysisStagesImage}
-            bannerAlt="Four illustrative stages of leaf health: affected, under treatment, improving and healthy"
-            bannerTitle={
-              <>
-                Understand every
-                <br />
-                stage of leaf health.
-              </>
-            }
-            bannerLabel="FROM FIRST CHECK TO BETTER CARE"
-          />
-        }
-      />
+        {/* My Garden */}
+        <Route
+          path="/garden"
+          element={
+            <Garden
+              bannerImage={myGardenPageImage}
+              bannerAlt="A beautiful rooftop garden with potted plants and a cosy seating area"
+            />
+          }
+        />
 
-      <Route
-        path="/history"
-        element={
-          <SimplePage
-            title="Analysis History"
-            subtitle="Your previous plant analyses, all in one place."
-            icon={<BookOpen />}
-            bannerImage={analysisHistoryImage}
-            bannerAlt="A collection of different indoor plants arranged together in natural sunlight"
-          />
-        }
-      />
+        {/* Individual Plant Details */}
+        <Route
+          path="/garden/:id"
+          element={<PlantDetails />}
+        />
 
-      <Route
-        path="/favourites"
-        element={
-          <SimplePage
-            title="Favourites"
-            subtitle="Keep your favourite plant information close."
-            icon={<Heart />}
-            bannerImage={favouritesImage}
-            bannerAlt="A beautiful collection of favourite potted plants in a bright home garden"
-          />
-        }
-      />
+        {/* Leaf Analysis */}
+        <Route
+          path="/analysis"
+          element={
+            <Analysis
+              bannerImage={leafAnalysisStagesImage}
+              bannerAlt="Four illustrative stages of leaf health: affected, under treatment, improving and healthy"
+              bannerTitle={
+                <>
+                  Understand every
+                  <br />
+                  stage of leaf health.
+                </>
+              }
+              bannerLabel="FROM FIRST CHECK TO BETTER CARE"
+            />
+          }
+        />
 
-      <Route
-        path="/profile"
-        element={
-          <SimplePage
-            title="My Profile"
-            subtitle="Your personal LEAFDOC account."
-            icon={<UserRound />}
-            bannerImage={profileImage}
-            bannerAlt="A peaceful plant-inspired profile banner"
-          />
-        }
-      />
+        {/* Analysis history */}
+        <Route path="/history" element={<History />} />
 
-      <Route
-        path="/settings"
-        element={
-          <SimplePage
-            title="Settings"
-            subtitle="Manage your account preferences."
-            icon={<Settings />}
-            bannerImage={settingsImage}
-            bannerAlt="A plant-inspired settings page banner"
-          />
-        }
-      />
+        {/* Individual analysis details */}
+        <Route path="/history/:id" element={<ScanDetail />} />
 
+        {/* Profile */}
+        <Route
+          path="/profile"
+          element={
+            <SimplePage
+              title="My Profile"
+              subtitle="Your personal LEAFDOC account."
+              icon={<UserRound />}
+              bannerImage={profileImage}
+              bannerAlt="A peaceful plant-inspired profile banner"
+            />
+          }
+        />
+
+        {/* Settings */}
+        <Route
+          path="/settings"
+          element={
+            <SimplePage
+              title="Settings"
+              subtitle="Manage your account preferences."
+              icon={<Settings />}
+              bannerImage={settingsImage}
+              bannerAlt="A plant-inspired settings page banner"
+            />
+          }
+        />
+      </Route>
+
+      {/* Redirect unknown routes */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   )

@@ -1,7 +1,6 @@
 import {
   Activity,
   Clock3,
-  Heart,
   Home,
   Settings,
   Sprout,
@@ -23,7 +22,7 @@ export const navigation: NavigationItem[] = [
 ]
 
 export const personalNavigation: NavigationItem[] = [
-  { label: 'Favourites', path: '/favourites', icon: Heart },
+  
   { label: 'My Profile', path: '/profile', icon: UserRound },
   { label: 'Settings', path: '/settings', icon: Settings },
 ]
