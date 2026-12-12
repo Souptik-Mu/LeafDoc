@@ -52,7 +52,7 @@ public class PlantService {
         Crop crop = cropRepo.findByName( request.cropName() )
                         .orElseThrow(() -> new IllegalArgumentException(
                             "Invalid crop: " + request.cropName()
-                        ));;
+                        ));
 
 
         Plant newPlant = new Plant();
