@@ -17,10 +17,13 @@ import com.example.leafdoc.util.ImageValidator;
 import com.example.leafdoc.util.StoragePathGenarator;
 import jakarta.persistence.EntityManager;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
@@ -28,6 +31,7 @@ import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class PlantService {
@@ -48,7 +52,7 @@ public class PlantService {
         Crop crop = cropRepo.findByName( request.cropName() )
                         .orElseThrow(() -> new IllegalArgumentException(
                             "Invalid crop: " + request.cropName()
-                        ));;
+                        ));
 
 
         Plant newPlant = new Plant();
@@ -165,27 +169,39 @@ public class PlantService {
         String objectPath = StoragePathGenarator.plantImage(userId, plantId, imageFile.getExtension());
         String publicUrl  =  imageStorageClient.upload(imageFile, objectPath);
 
-        try {
-            PlantImage plantImage = new PlantImage();
-            plantImage.setObjectPath(objectPath);
-            plantImage.setContentType(imageFile.getContentType());
-            plantImage.setPlant(plant);
+        // Compensate if the DB transaction rolls back
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCompletion(int status) {
 
-            PlantImage savedImage = plantImageRepo.saveAndFlush(plantImage);
+                        if (status == STATUS_ROLLED_BACK) {
+                            try {
+                                imageStorageClient.delete(objectPath);
+                            } catch (RuntimeException ex) {
+                                log.error(
+                                        "Failed to clean up uploaded image: {}",
+                                        objectPath,
+                                        ex
+                                );
+                            }
+                        }
+                    }
+                }
+        );
 
-            return new ImageResponse(
-                    savedImage.getId(),
-                    publicUrl,
-                    savedImage.getCreatedAt()
-            );
-        } catch (RuntimeException ex) {
-            try {   /// Compensate for successful storage upload if database persistence fails.
-                imageStorageClient.delete(objectPath);
-            } catch (RuntimeException cleanupEx) {
-                ex.addSuppressed(cleanupEx);
-            }
-            throw ex;
-        }
+        PlantImage plantImage = new PlantImage();
+        plantImage.setObjectPath(objectPath);
+        plantImage.setContentType(imageFile.getContentType());
+        plantImage.setPlant(plant);
+
+        PlantImage savedImage = plantImageRepo.saveAndFlush(plantImage);
+
+        return new ImageResponse(
+                savedImage.getId(),
+                publicUrl,
+                savedImage.getCreatedAt()
+        );
     }
 
     @Transactional(readOnly = true)
@@ -210,7 +226,15 @@ public class PlantService {
                 .findByImageIdAndPlantId(imageId, plantId)
                 .orElseThrow(ResourceNotFoundException::new);
 
-        imageStorageClient.delete(image.getObjectPath());
         plantImageRepo.delete(image);
+        plantImageRepo.flush();
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        imageStorageClient.delete(image.getObjectPath());
+                    }
+                }
+        );
     }
 }
