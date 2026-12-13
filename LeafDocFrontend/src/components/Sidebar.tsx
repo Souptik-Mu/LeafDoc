@@ -5,6 +5,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import leafdocIcon from '../assets/LEAFDOC ICON IMAGE.jpeg'
 import { navigation, personalNavigation } from '../data/NavigationData'
 import { useAuth } from '../context/AuthContext'
+import { useSettings } from '../context/SettingsContext'
 
 type SidebarProps = {
   menuOpen: boolean
@@ -13,11 +14,13 @@ type SidebarProps = {
 
 function Sidebar({ menuOpen, onNavigate }: SidebarProps) {
   const navigate = useNavigate()
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
+  const { confirmLogout } = useSettings()
   const [loggingOut, setLoggingOut] = useState(false)
 
   async function handleLogout() {
     if (loggingOut) return
+    if (confirmLogout && !window.confirm('Are you sure you want to log out?')) return
     setLoggingOut(true)
     try {
       await logout()
@@ -64,8 +67,13 @@ function Sidebar({ menuOpen, onNavigate }: SidebarProps) {
 
       <div className="sidebar-bottom">
         <NavLink to="/profile" className="sidebar-user" onClick={onNavigate}>
-          <div className="user-avatar">P</div>
-          <div><strong>Plant Lover</strong><span>My LEAFDOC space</span></div>
+          <div className="user-avatar">
+            {(user?.name?.trim()?.[0] || 'L').toUpperCase()}
+          </div>
+          <div>
+            <strong>{user?.name?.trim() || 'LeafDoc Member'}</strong>
+            <span>{user?.email || 'My LEAFDOC space'}</span>
+          </div>
           <ChevronRight size={17} />
         </NavLink>
 

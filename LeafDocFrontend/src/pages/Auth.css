@@ -256,3 +256,20 @@
   .auth-form-wrap h2, .verify-card h2 { font-size: 32px; }
   .verify-card { padding: 30px 20px; }
 }
+.forgot-password-row {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 2px;
+}
+
+.forgot-password-row a {
+  color: var(--green-main);
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.forgot-password-row a:hover {
+  color: var(--green-dark);
+  text-decoration: underline;
+}

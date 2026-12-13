@@ -5,6 +5,7 @@ import { ArrowUpRight, LoaderCircle, UploadCloud } from 'lucide-react'
 import { scanService } from '../services/scanService'
 import { getErrorMessage } from '../api/axios'
 import ScanResultCard from '../components/ScanResultCard'
+import { useSettings } from '../context/SettingsContext'
 import type { ScanResponse } from '../types/scan'
 
 const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp']
@@ -19,6 +20,7 @@ type AnalysisProps = {
 
 export default function Analysis({ bannerImage, bannerAlt, bannerTitle, bannerLabel }: AnalysisProps) {
   const fileInput = useRef<HTMLInputElement>(null)
+  const { showAnalysisNotification } = useSettings()
   const [selectedFile, setSelectedFile] = useState<File | null>(null)
   const [preview, setPreview] = useState('')
   const [result, setResult] = useState<ScanResponse | null>(null)
@@ -56,7 +58,12 @@ export default function Analysis({ bannerImage, bannerAlt, bannerTitle, bannerLa
     setLoading(true)
     setError('')
     try {
-      setResult(await scanService.create(selectedFile))
+      const scanResult = await scanService.create(selectedFile)
+      setResult(scanResult)
+      const resultDescription = scanResult.disease?.name
+        ? `Analysis result: ${scanResult.disease.name}`
+        : `Analysis result: ${scanResult.scanStatus.replaceAll('_', ' ').toLowerCase()}`
+      showAnalysisNotification('LeafDoc analysis complete', resultDescription)
     } catch (err) {
       setError(getErrorMessage(err, 'Unable to analyse this image. Please try another clear leaf photo.'))
     } finally {
