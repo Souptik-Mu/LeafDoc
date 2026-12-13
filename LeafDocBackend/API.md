@@ -211,7 +211,7 @@ The email is validated as nonblank and as an email address. A random token hash 
 
 **Errors:** validation failure returns `400`; invalid/expired token or failed account update returns `401`.
 
-### 2.6 Current user
+### 2.6 Current user (Deprecated)
 
 | Property | Value |
 |---|---|
@@ -270,11 +270,116 @@ No request body.
 
 **Not implemented:** resend-verification and session-list / selected-session-revocation routes are present only as comments or TODOs in the source; they are not API endpoints.
 
-## 3. Plant APIs
+## 3. User Profile APIs
+
+All profile endpoints require authentication. The user ID is obtained from the authenticated JWT principal; clients do not provide a user ID.
+
+### 3.1 Get my profile
+
+| Property | Value |
+|---|---|
+| Method | `GET` |
+| Path | `/profile` |
+| Authentication | Required |
+| Success | `200 OK` |
+| Response | `UserProfileDto` |
+
+**Request**
+
+`GET /api/profile`
+
+**Success response**
+
+{
+"id": 42,
+"name": "Alex Green",
+"email": "alex@example.com",
+"bio": "Learning about plants and gardening.",
+"profileImageUrl": "https://<storage-host>/storage/v1/object/public/Leafdoc_Image/...",
+"joinedAt": "2026-11-20T08:15:30Z"
+}
+
+**Response fields**
+
+| Field | Type | Nullable | Description |
+|---|---|---|---|
+| `id` | Long | No | User ID |
+| `name` | string | No | User's display name |
+| `email` | string | No | Registered email address |
+| `bio` | string | Yes | User biography |
+| `profileImageUrl` | string | Yes | Public profile image URL |
+| `joinedAt` | ISO 8601 timestamp | No | Account creation timestamp |
+
+### 3.2 Update my profile
+
+| Property | Value |
+|---|---|
+| Method | `PATCH` |
+| Path | `/profile` |
+| Authentication | Required |
+| Content-Type | `application/json` |
+| Success | `200 OK` |
+| Request | `UserProfileDto` |
+
+**Request**
+
+`PATCH /api/profile`
+
+**Request body**
+
+{
+"name": "Alex Green",
+"bio": "Growing tomatoes and learning about plant diseases."
+}
+
+**Request fields**
+
+| Field | Type | Required | Constraints |
+|---|---|---|---|
+| `name` | string | No | Maximum 100 characters |
+| `bio` | string | No | Maximum 1000 characters |
+
+Both fields are optional, allowing partial updates.
+
+**Behaviour**
+
+- Only supplied fields are updated.
+- `null` fields are ignored.
+- Name is trimmed before saving.
+- An empty or whitespace-only name is rejected with `400 Bad Request`.
+- Bio is trimmed before saving.
+- An empty bio clears the existing biography (`null`).
+
+**Implementation note:** `id`, `email`, `profileImageUrl`, and `joinedAt` are read-only JSON properties. They are not accepted as writable profile fields.
+
+**Success response:** Returns the updated `UserProfileDto`, using the same response structure as `GET /profile`.
+
+### 3.3 Upload or replace profile image
+
+| Property | Value |
+|---|---|
+| Method | `POST` |
+| Path | `/profile/image` |
+| Authentication | Required |
+| Content-Type | `multipart/form-data` |
+| Form field | `file` (required) |
+| Success | `200 OK` |
+| Response | `UserProfileDto` |
+
+**Request**
+
+```bash
+curl -X POST \
+  'http://localhost:8080/api/profile/image' \
+  -b 'accessToken=<jwt>' \
+  -F 'file=@./profile.jpg'
+```
+
+## 4. Plant APIs
 
 All plant endpoints require authentication. The owner is derived from the authenticated principal; clients do not provide a user ID.
 
-### 3.1 Create plant
+### 4.1 Create plant
 
 | Property | Value |
 |---|---|
@@ -300,7 +405,7 @@ All plant endpoints require authentication. The owner is derived from the authen
 
 The `cropName` value is looked up in the crop catalog. An unknown crop name raises `IllegalArgumentException` and maps to `400 Bad Request`.
 
-### 3.2 List my plants
+### 4.2 List my plants
 
 | Property | Value |
 |---|---|
@@ -358,7 +463,7 @@ GET /api/plants?page=0&size=20
 
 Spring Data may include additional page metadata fields in its serialized response.
 
-### 3.3 Get plant details
+### 4.3 Get plant details
 
 | Property | Value |
 |---|---|
@@ -376,7 +481,7 @@ Returns one `PlantResponse`, including its latest image or `null`.
 
 **Errors:** `404` if the plant does not exist or is not owned by the authenticated user.
 
-### 3.4 Rename plant
+### 4.4 Rename plant
 
 | Property | Value |
 |---|---|
@@ -397,7 +502,7 @@ Returns a `PlantResponse`.
 
 **Implementation note:** the update path constructs the response without fetching the latest image, so `latestImage` is `null` in this response even if the plant has images. A subsequent `GET /plants/{plantId}` returns the latest image.
 
-### 3.5 Delete plant
+### 4.5 Delete plant
 
 | Property | Value |
 |---|---|
@@ -410,11 +515,11 @@ Deletes all associated image objects from storage, removes image metadata, and t
 
 **Errors:** `404` if the plant is missing or not owned by the user. A storage failure can interrupt deletion.
 
-## 4. Plant image APIs
+## 5. Plant image APIs
 
 All routes require authentication and verify ownership of the parent plant.
 
-### 4.1 Upload plant image
+### 5.1 Upload plant image
 
 | Property | Value |
 |---|---|
@@ -446,7 +551,7 @@ curl -X POST \
 
 **Common validation failures:** `400` for missing/empty file, invalid filename, unsupported or mismatched file type, or unreadable image; `413` if the file exceeds the configured maximum. Storage errors map to `502`.
 
-### 4.2 List plant image history
+### 5.2 List plant image history
 
 | Property | Value |
 |---|---|
@@ -466,7 +571,7 @@ Each `ImageResponse` contains `id`, `imageUrl`, and `createdAt`.
 
 **Errors:** `404` if the plant is missing or not owned by the authenticated user.
 
-### 4.3 Delete plant image
+### 5.3 Delete plant image
 
 | Property | Value |
 |---|---|
@@ -484,9 +589,9 @@ The service checks plant ownership and that the image belongs to that plant, del
 
 **Errors:** `404` if the plant/image is missing or does not belong to the specified plant; `502` for storage errors.
 
-## 5. Machine-learning proxy APIs
+## 6. Machine-learning proxy APIs
 
-### 5.1 Predict from an image
+### 6.1 Predict from an image
 
 | Property | Value |
 |---|---|
@@ -533,7 +638,7 @@ The field values above are examples; the actual values are supplied by the ML se
 
 **Errors:** image validation errors as described above; `503` if the ML service cannot be reached; `502` for an unexpected ML response. The route is authenticated because only `/ml/test` is permitted by the security configuration.
 
-### 5.2 Check ML service health
+### 6.2 Check ML service health
 
 | Property | Value |
 |---|---|
@@ -551,11 +656,11 @@ The backend forwards this request to the ML service's `/ml/health` endpoint and 
 
 **Errors:** `503 Service Unavailable` if the ML service cannot be reached.
 
-## 6. Scan APIs
+## 7. Scan APIs
 
 Scan endpoints combine image upload, ML inference, disease-catalog lookup, image storage, and persistence. All scan endpoints require authentication. Scan records are restricted to the authenticated user.
 
-### 6.1 Create a scan
+### 7.1 Create a scan
 
 | Property | Value |
 |---|---|
@@ -616,7 +721,7 @@ The `healthy` boolean is derived from the catalog disease record; it is `false` 
 
 **Errors:** invalid image (`400`), oversized image (`413`), ML service unavailable (`503`), unexpected/missing ML prediction (`502`), storage failure (`502`). A scan is not persisted when inference fails.
 
-### 6.2 List scan history
+### 7.2 List scan history
 
 | Property | Value |
 |---|---|
@@ -645,7 +750,7 @@ GET /api/scan?page=0&size=10
 
 `status` is one of `DISEASE_DETECTED`, `HEALTHY`, `UNCERTAIN`, or `UNSUPPORTED`.
 
-### 6.3 Get scan details
+### 7.3 Get scan details
 
 | Property | Value |
 |---|---|
@@ -663,7 +768,7 @@ Returns the same `ScanResponse` shape as scan creation, including the disease in
 
 **Errors:** `404` if the scan does not exist or is not owned by the authenticated user.
 
-### 6.4 Delete a scan
+### 7.4 Delete a scan
 
 | Property | Value |
 |---|---|
@@ -681,7 +786,7 @@ Deletes the stored image object and then the scan record.
 
 **Errors:** `404` if the scan does not exist or is not owned by the authenticated user; storage errors map to `502`.
 
-## 7. Quick endpoint index
+## 8. Quick endpoint index
 
 | Method | Endpoint | Auth | Purpose |
 |---|---|---:|---|
@@ -708,7 +813,7 @@ Deletes the stored image object and then the scan record.
 | `GET` | `/scan/{id}` | Yes | Get scan details |
 | `DELETE` | `/scan/{id}` | Yes | Delete a scan |
 
-## 8. Configuration relevant to the API
+## 9. Configuration relevant to the API
 
 Values below are from the supplied `application.properties`; environment variables provide secrets and deployment-specific URLs.
 

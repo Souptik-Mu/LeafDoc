@@ -44,6 +44,12 @@ public class User {
     @Column(name="created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(columnDefinition = "TEXT")
+    private String bio;
+
+    @Column(name = "image_path")
+    private String imagePath;
+
     public User(String userName, String email, String passwordHash, Role role) {
         this.name = userName;
         this.email = email;
