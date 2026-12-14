@@ -28,7 +28,7 @@ Login, email verification, and logout responses manipulate the `accessToken` coo
 
 The JWT expiry is configured by `app.jwt.expiration` (`24h`). Verification and password-reset tokens use `app.token.expiration` (`30m` in the supplied properties).
 
-**Implementation note:** the login response currently includes the JWT in both the HTTP-only cookie and the JSON response body (`accessToken`). The cookie itself is not readable by browser JavaScript, but the JSON field is. Do not assume the token is cookie-only.
+**Implementation note:** authentication is cookie-based. The login response does not include the JWT in JSON; the server sets the HttpOnly `accessToken` cookie and the client should follow with `GET /auth/me` (credentialed).
 
 For browser clients, send credentialed requests (for example, `credentials: "include"` in `fetch`). The configured CORS policy allows credentials and one configured origin (`app.cors.allowed-origin`, currently `http://localhost:5713`).
 
@@ -131,12 +131,11 @@ Some upload validation failures are raised as Spring `ResponseStatusException` (
 
 ```json
 {
-  "message": "Login successful",
-  "accessToken": "<jwt>"
+  "message": "Login successful"
 }
 ```
 
-The same JWT is set in the `accessToken` cookie. Cookie attributes are documented in [Authentication and cookies](#11-authentication-and-cookies).
+The JWT is set in the `accessToken` cookie (HttpOnly). It is not returned in the JSON body. Cookie attributes are documented in [Authentication and cookies](#11-authentication-and-cookies).
 
 **Errors:** unknown email or incorrect password returns `401 Unauthorized` with:
 

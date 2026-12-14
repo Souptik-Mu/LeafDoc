@@ -27,6 +27,9 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronization;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
@@ -44,8 +47,8 @@ public class ScanService {
     private final MlServiceClient mlClient;
     private final ImageStorageClient imageStorageClient;
     private final ImageValidator imageValidator;
+    private final TransactionTemplate transactionTemplate;
 
-    @Transactional
     public ScanResponse createScan(
             MultipartFile file,
             Long uId
@@ -56,14 +59,17 @@ public class ScanService {
                         "Authenticated user not found."
                 ));
 
-        ImageFile image = new ImageFile(file, imageValidator);  // auto validates the image, if anything goes south throws tantrum(Exception)
+        ImageFile image = new ImageFile(file, imageValidator);  // validates eagerly
 
-        String path = StoragePathGenarator.scanImage(user.getId(),image.getExtension());
+        String path = StoragePathGenarator.scanImage(user.getId(), image.getExtension());
 
-        boolean uploaded = false, persisted = false;
-        try{
+        boolean uploaded = false;
+        boolean persisted = false;
+        try {
+            // External calls happen outside a DB transaction to avoid holding connections.
             String publicUrl = imageStorageClient.upload(image, path);
             uploaded = true;
+
             MlPredictResponse resp = mlClient.predict(image);
 
             PredictionItem prediction = resp.prediction().stream()
@@ -84,30 +90,41 @@ public class ScanService {
                             : "Unknown diagnosis"
             );
 
-            if(disease == null)
+            if (disease == null)
                 scan.setStatus(ScanStatus.UNSUPPORTED);
-            else if(prediction.confidenceScore().compareTo(new BigDecimal("0.75")) < 0)
+            else if (prediction.confidenceScore().compareTo(new BigDecimal("0.75")) < 0)
                 scan.setStatus(ScanStatus.UNCERTAIN);
-            else if(disease.isHealthy())
+            else if (disease.isHealthy())
                 scan.setStatus(ScanStatus.HEALTHY);
-            else scan.setStatus(ScanStatus.DISEASE_DETECTED);
+            else
+                scan.setStatus(ScanStatus.DISEASE_DETECTED);
 
-            scan = scanRepo.saveAndFlush(scan);
+            ScanResponse response = transactionTemplate.execute(status -> {
+                Scan savedScan = scanRepo.saveAndFlush(scan);
+
+                // Initialize lazy relations before the transaction closes.
+                if (savedScan.getDisease() != null) {
+                    Hibernate.initialize(savedScan.getDisease());
+                    Hibernate.initialize(savedScan.getDisease().getCrop());
+                }
+
+                return ScanResponse.from(savedScan, publicUrl);
+            });
             persisted = true;
 
-            return ScanResponse.from(scan, publicUrl);
+            return response;
 
         } catch (RuntimeException ex) {
-
+            // If DB persistence fails after upload, remove the orphaned object.
             if (uploaded && !persisted) {
-                imageStorageClient.delete(path);
+                try {
+                    imageStorageClient.delete(path);
+                } catch (RuntimeException cleanupEx) {
+                    log.error("Failed to clean up uploaded scan image: {}", path, cleanupEx);
+                    ex.addSuppressed(cleanupEx);
+                }
             }
-            log.error(
-                    "Scan processing failed. userId={}, path={}",
-                    uId,
-                    path,
-                    ex
-            );
+            log.error("Scan processing failed. userId={}, path={}", uId, path, ex);
             throw ex;
         }
     }
@@ -151,8 +168,26 @@ public class ScanService {
         Scan scan = scanRepo.findScanDetails(scanId, userId)
                 .orElseThrow(ResourceNotFoundException::new);
 
-        imageStorageClient.delete(scan.getImagePath());
-
+        String imagePath = scan.getImagePath();
         scanRepo.delete(scan);
+        scanRepo.flush();
+
+        // Delete storage object only after the DB transaction commits.
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        try {
+                            imageStorageClient.delete(imagePath);
+                        } catch (RuntimeException ex) {
+                            log.error(
+                                    "Failed to delete scan image from storage after commit: {}",
+                                    imagePath,
+                                    ex
+                            );
+                        }
+                    }
+                }
+        );
     }
 }

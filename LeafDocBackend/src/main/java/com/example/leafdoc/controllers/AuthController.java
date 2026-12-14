@@ -26,26 +26,16 @@ import java.util.Map;
 public class AuthController {
     private final AuthService authService;
     @Value("${app.jwt.expiration}") private Duration tokenExpiry;
+    @Value("${app.cookie.secure:false}") private boolean cookieSecure;
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest req) {
 
         String jwt = authService.login(req.email(), req.password());
 
-        ResponseCookie cookie = ResponseCookie.from("accessToken", jwt)
-                .httpOnly(true)
-                .secure(false) // true for HTTPS
-                .sameSite("Lax")
-                .path("/")
-                .maxAge(tokenExpiry)
-                .build();
-
         return ResponseEntity.ok()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
-                .body(Map.of(
-                        "message", "Login successful",
-                        "accessToken", jwt
-                ));
+                .header(HttpHeaders.SET_COOKIE, authCookie(jwt, tokenExpiry).toString())
+                .body(Map.of("message", "Login successful"));
     }
 
     @PostMapping("/register")
@@ -61,16 +51,8 @@ public class AuthController {
 
         String jwt = authService.verifyToken(token);
 
-        ResponseCookie cookie = ResponseCookie.from("accessToken", jwt)
-                .httpOnly(true)
-                .secure(false) // true for HTTPS
-                .sameSite("Lax")
-                .path("/")
-                .maxAge(tokenExpiry)
-                .build();
-
         return  ResponseEntity.status(HttpStatus.CREATED)
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .header(HttpHeaders.SET_COOKIE, authCookie(jwt, tokenExpiry).toString())
                 .build();
     }
 
@@ -120,17 +102,8 @@ public class AuthController {
     ) {
         authService.logout(user.userId(), user.sessionId());
 
-        ResponseCookie cookie = ResponseCookie
-                .from("accessToken", "")
-                .httpOnly(true)
-                .secure(false)
-                .path("/")
-                .sameSite("Lax")
-                .maxAge(0)      /// removes the cookie from browser
-                .build();
-
         return  ResponseEntity.noContent()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .header(HttpHeaders.SET_COOKIE, clearAuthCookie().toString())
                 .build();
     }
 
@@ -140,18 +113,23 @@ public class AuthController {
     ) {
         authService.logoutAll(user.userId());
 
-        ResponseCookie cookie = ResponseCookie
-                .from("accessToken", "")
-                .httpOnly(true)
-                .secure(false)
-                .path("/")
-                .sameSite("Lax")
-                .maxAge(0)
-                .build();
-
         return ResponseEntity.noContent()
-                .header(HttpHeaders.SET_COOKIE, cookie.toString())
+                .header(HttpHeaders.SET_COOKIE, clearAuthCookie().toString())
                 .build();
+    }
+
+    private ResponseCookie authCookie(String value, Duration maxAge) {
+        return ResponseCookie.from("accessToken", value)
+                .httpOnly(true)
+                .secure(cookieSecure)
+                .sameSite("Lax")
+                .path("/")
+                .maxAge(maxAge)
+                .build();
+    }
+
+    private ResponseCookie clearAuthCookie() {
+        return authCookie("", Duration.ZERO);
     }
 
 //    @GetMapping("/sessions")

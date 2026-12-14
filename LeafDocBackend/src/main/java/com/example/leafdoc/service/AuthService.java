@@ -13,6 +13,7 @@ import com.example.leafdoc.DTO.auth.token.TokenData;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -72,7 +73,7 @@ public class AuthService {
                          String password) {
 
         if (userRepo.existsByEmail(email))
-            throw new InvalidCredentialsException(); // todo: 409 Conflict- implement later
+            throw new IllegalArgumentException("Email is already registered");
 
         //* generate random token
         String rawToken = generateRawToken();
@@ -94,7 +95,13 @@ public class AuthService {
                 objectMapper.writeValueAsString(payload)
         );
 
-        tokenRepo.save(token);
+        try {
+            tokenRepo.saveAndFlush(token);
+        } catch (DataIntegrityViolationException ex) {
+            // Another request may have created an identical token (extremely unlikely).
+            throw new IllegalArgumentException("Registration failed!", ex);
+        }
+
         String link = UriComponentsBuilder
                 .fromUriString(frontendUrl)
                 .path("/verify")
@@ -134,7 +141,13 @@ public class AuthService {
         user.setPasswordHash(passwordHash);
         user.setRole(role);
 
-        User savedUser = userRepo.save(user);
+        User savedUser;
+        try {
+            savedUser = userRepo.saveAndFlush(user);
+        } catch (DataIntegrityViolationException ex) {
+            // Email may have been registered by a concurrent verification request.
+            throw new IllegalArgumentException("Email is already registered", ex);
+        }
         tokenRepo.delete(pending);
 
         String sessionId = sessionService.createSession(savedUser, "Web Browser");
