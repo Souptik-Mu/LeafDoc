@@ -2069,3 +2069,24 @@ button {
 .app-shell[data-theme="dark"] .bottom-feature p { color: #dcebd9; }
 .app-shell[data-theme="dark"] .analysis-stage-caption h2,
 .app-shell[data-theme="dark"] .analysis-stage-caption p { color: #dcebd9 !important; }
+
+
+
+/* Profile biography returned by GET /api/profile */
+.profile-bio {
+  margin-top: 20px;
+  padding: 16px;
+  border-radius: 12px;
+  background: #f7faf6;
+}
+.profile-bio > span {
+  color: #718071;
+  font-size: 12px;
+  font-weight: 700;
+}
+.profile-bio p {
+  margin: 7px 0 0;
+  color: #405a40;
+  font-size: 13px;
+  line-height: 1.7;
+}

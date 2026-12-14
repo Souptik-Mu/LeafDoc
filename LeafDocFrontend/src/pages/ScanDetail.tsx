@@ -9,22 +9,29 @@ import ScanResultCard from '../components/ScanResultCard'
 import type { ScanResponse } from '../types/scan'
 
 export default function ScanDetail() {
-  const { id } = useParams()
+  // AppRoutes declares this route as /history/:scanId.
+  const { scanId } = useParams()
   const [scan, setScan] = useState<ScanResponse | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   useEffect(() => {
-    const scanId = Number(id)
-    if (!Number.isInteger(scanId)) {
+    const numericScanId = Number(scanId)
+    if (!scanId || !Number.isInteger(numericScanId) || numericScanId <= 0) {
       setError('This analysis could not be found.')
       setLoading(false)
       return
     }
 
     let cancelled = false
-    scanService.get(scanId)
-      .then(result => { if (!cancelled) setScan(result) })
+    setLoading(true)
+    setError('')
+    setScan(null)
+
+    scanService.get(numericScanId)
+      .then(result => {
+        if (!cancelled) setScan(result)
+      })
       .catch(err => {
         if (cancelled) return
         setError(
@@ -33,16 +40,26 @@ export default function ScanDetail() {
             : getErrorMessage(err, 'Unable to load this analysis.'),
         )
       })
-      .finally(() => { if (!cancelled) setLoading(false) })
+      .finally(() => {
+        if (!cancelled) setLoading(false)
+      })
 
-    return () => { cancelled = true }
-  }, [id])
+    return () => {
+      cancelled = true
+    }
+  }, [scanId])
 
   return (
     <section className="simple-page">
-      <Link className="history-link" to="/history"><ArrowLeft size={16} /> Back to history</Link>
+      <Link className="history-link" to="/history">
+        <ArrowLeft size={16} /> Back to history
+      </Link>
 
-      {loading && <p className="history-note"><LoaderCircle className="spin" size={18} /> Loading...</p>}
+      {loading && (
+        <p className="history-note">
+          <LoaderCircle className="spin" size={18} /> Loading...
+        </p>
+      )}
       {error && <p className="history-note history-error" role="alert">{error}</p>}
       {scan && <ScanResultCard result={scan} />}
     </section>

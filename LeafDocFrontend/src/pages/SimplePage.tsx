@@ -1,44 +1,54 @@
-import { useState } from 'react'
-import {
-  BookOpen,
-  CheckCircle2,
-  Grid2X2,
-  List,
-  LogOut,
-  Palette,
-  ShieldCheck,
-  Sprout,
-} from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { BookOpen, LogOut, ShieldCheck } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 import type { SimplePageProps } from '../types/SimplePage'
+import type { UserProfile } from '../types/profile'
 import { authApi } from '../api/authApi'
+import { profileApi } from '../api/profileApi'
+import { getErrorMessage } from '../api/axios'
 import { useAuth } from '../context/AuthContext'
-import { useSettings } from '../context/SettingsContext.tsx'
-import type { GardenSort, GardenView, ThemePreference } from '../context/SettingsContext.tsx'
+import { useSettings } from '../context/SettingsContext'
 
 import aboutLeafImage from '../assets/about-leaf.jpg'
 
 function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps) {
   const [loggingOut, setLoggingOut] = useState(false)
   const [loggingOutAll, setLoggingOutAll] = useState(false)
-  const [notificationMessage, setNotificationMessage] = useState('')
+  const [profile, setProfile] = useState<UserProfile | null>(null)
+  const [profileLoading, setProfileLoading] = useState(false)
+  const [profileError, setProfileError] = useState('')
 
   const navigate = useNavigate()
-  const { logout, user, status } = useAuth()
-  const {
-    theme,
-    setTheme,
-    confirmLogout,
-    setConfirmLogout,
-    gardenView,
-    setGardenView,
-    gardenSort,
-    setGardenSort,
-    analysisNotifications,
-    enableAnalysisNotifications,
-    disableAnalysisNotifications,
-  } = useSettings()
+  const { logout, status } = useAuth()
+  const { confirmLogout, setConfirmLogout } = useSettings()
+
+  useEffect(() => {
+    if (title !== 'My Profile' || status !== 'authenticated') return
+
+    let cancelled = false
+    setProfileLoading(true)
+    setProfileError('')
+
+    profileApi.getMyProfile()
+      .then(data => {
+        if (!cancelled) setProfile(data)
+      })
+      .catch(error => {
+        if (!cancelled) {
+          setProfileError(
+            getErrorMessage(error, 'Unable to load your profile information.'),
+          )
+        }
+      })
+      .finally(() => {
+        if (!cancelled) setProfileLoading(false)
+      })
+
+    return () => {
+      cancelled = true
+    }
+  }, [title, status])
 
   async function handleLogout() {
     if (loggingOut || loggingOutAll) return
@@ -63,27 +73,12 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
     setLoggingOutAll(true)
     try {
       await authApi.logoutAll()
+    } catch {
+      // A session may already have been revoked (for example, after password reset).
+      // The frontend still signs out locally; the backend should clear invalid cookies.
     } finally {
       setLoggingOutAll(false)
       navigate('/login', { replace: true })
-    }
-  }
-
-  async function handleNotificationChange(enabled: boolean) {
-    setNotificationMessage('')
-    if (!enabled) {
-      disableAnalysisNotifications()
-      setNotificationMessage('Analysis notifications are turned off.')
-      return
-    }
-
-    const result = await enableAnalysisNotifications()
-    if (result.enabled === true) {
-      setNotificationMessage('Browser notifications are enabled for completed leaf analyses.')
-    } else if (result.reason === 'unsupported') {
-      setNotificationMessage('This browser does not support desktop notifications.')
-    } else {
-      setNotificationMessage('Notification permission was not granted. Allow notifications in your browser settings and try again.')
     }
   }
 
@@ -136,88 +131,127 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
         <>
           {status === 'loading' && (
             <div className="profile-info-panel">
-              <p>Loading your account information...</p>
+              <p>Checking your account session...</p>
             </div>
           )}
 
           {status === 'unreachable' && (
             <div className="profile-info-panel">
-              <h2>Account information unavailable</h2>
+              <h2>Profile unavailable</h2>
               <p>LeafDoc could not connect to the server. Please try again when the backend is available.</p>
             </div>
           )}
 
-          {status === 'authenticated' && user && (
+          {status === 'unauthenticated' && (
+            <div className="profile-info-panel">
+              <h2>Please sign in again</h2>
+              <p>Your session is no longer active.</p>
+              <button type="button" className="history-link" onClick={() => navigate('/login')}>Go to Login</button>
+            </div>
+          )}
+
+          {status === 'authenticated' && (
             <>
-              <div className="profile-info-panel">
-                <div className="profile-user-heading">
-                  <div className="profile-user-avatar">
-                    {(user.name?.trim()?.[0] || 'L').toUpperCase()}
-                  </div>
-                  <div>
-                    <h2>{user.name?.trim() || 'LeafDoc Member'}</h2>
-                    <p>{user.email || 'Email address not provided by the current profile API'}</p>
-                  </div>
-                  <span className="profile-status">Active</span>
+              {profileLoading && (
+                <div className="profile-info-panel">
+                  <p>Loading your profile...</p>
                 </div>
+              )}
 
-                <div className="profile-info-heading">
-                  <h2>Account Information</h2>
-                  <span className="profile-status">Authenticated</span>
+              {profileError && (
+                <div className="profile-info-panel" role="alert">
+                  <h2>Unable to load profile</h2>
+                  <p>{profileError}</p>
+                  <button
+                    type="button"
+                    className="history-link"
+                    onClick={() => {
+                      setProfile(null)
+                      setProfileError('')
+                      setProfileLoading(true)
+                      profileApi.getMyProfile()
+                        .then(setProfile)
+                        .catch(error => setProfileError(getErrorMessage(error, 'Unable to load your profile information.')))
+                        .finally(() => setProfileLoading(false))
+                    }}
+                  >
+                    Try again
+                  </button>
                 </div>
+              )}
 
-                <div className="profile-info-grid">
-                  <div className="profile-info-item">
-                    <span>Account ID</span>
-                    <strong>{user.userId}</strong>
-                  </div>
-                  <div className="profile-info-item">
-                    <span>Account Role</span>
-                    <strong>{user.role}</strong>
-                  </div>
-                  {user.createdAt && (
-                    <div className="profile-info-item">
-                      <span>Member Since</span>
-                      <strong>{new Date(user.createdAt).toLocaleDateString()}</strong>
+              {profile && !profileLoading && (
+                <>
+                  <div className="profile-info-panel">
+                    <div className="profile-user-heading">
+                      {profile.profileImageUrl ? (
+                        <img
+                          className="profile-user-avatar"
+                          src={profile.profileImageUrl}
+                          alt={`${profile.name}'s profile`}
+                        />
+                      ) : (
+                        <div className="profile-user-avatar">
+                          {(profile.name?.trim()?.[0] || 'L').toUpperCase()}
+                        </div>
+                      )}
+                      <div>
+                        <h2>{profile.name}</h2>
+                        <p>{profile.email}</p>
+                      </div>
+                      <span className="profile-status">Active</span>
                     </div>
-                  )}
-                  {user.email && (
-                    <div className="profile-info-item">
-                      <span>Email Address</span>
-                      <strong>{user.email}</strong>
+
+                    <div className="profile-info-heading">
+                      <h2>Account Information</h2>
                     </div>
-                  )}
-                </div>
 
-                {(!user.name || !user.email) && (
-                  <p className="profile-data-note">
-                    The current backend response for <code>/auth/me</code> does not include all profile fields.
-                    Name, email and membership date will appear here when the backend exposes them.
-                  </p>
-                )}
-              </div>
+                    <div className="profile-info-grid">
+                      <div className="profile-info-item">
+                        <span>Account ID</span>
+                        <strong>{profile.id}</strong>
+                      </div>
+                      <div className="profile-info-item">
+                        <span>Email Address</span>
+                        <strong>{profile.email}</strong>
+                      </div>
+                      <div className="profile-info-item">
+                        <span>Member Since</span>
+                        <strong>{new Date(profile.joinedAt).toLocaleDateString()}</strong>
+                      </div>
+                    </div>
 
-              <div className="profile-logout-panel">
-                <div>
-                  <strong>Current device</strong>
-                  <p>Sign out of your LeafDoc account on this device.</p>
-                </div>
-                <button type="button" onClick={handleLogout} disabled={loggingOut || loggingOutAll}>
-                  <LogOut size={17} />
-                  {loggingOut ? 'Signing out...' : 'Log out'}
-                </button>
-              </div>
+                    {profile.bio && (
+                      <div className="profile-bio">
+                        <span>About Me</span>
+                        <p>{profile.bio}</p>
+                      </div>
+                    )}
+                  </div>
 
-              <div className="profile-logout-panel">
-                <div>
-                  <strong>All devices</strong>
-                  <p>Revoke your active sessions and sign out from all devices.</p>
-                </div>
-                <button type="button" onClick={handleLogoutAll} disabled={loggingOutAll || loggingOut}>
-                  <LogOut size={17} />
-                  {loggingOutAll ? 'Signing out everywhere...' : 'Log out everywhere'}
-                </button>
-              </div>
+                  <div className="profile-logout-panel">
+                    <div>
+                      <strong>Current device</strong>
+                      <p>Sign out of your LeafDoc account on this device.</p>
+                    </div>
+                    <button type="button" onClick={handleLogout} disabled={loggingOut || loggingOutAll}>
+                      <LogOut size={17} />
+                      {loggingOut ? 'Signing out...' : 'Log out'}
+                    </button>
+                  </div>
+
+                  <div className="profile-logout-panel">
+                    <div>
+                      <strong>All devices</strong>
+                      <p>Revoke your active sessions and sign out from all devices.</p>
+                    </div>
+                    <button type="button" onClick={handleLogoutAll} disabled={loggingOutAll || loggingOut}>
+                      <LogOut size={17} />
+                      {loggingOutAll ? 'Signing out everywhere...' : 'Log out everywhere'}
+                    </button>
+                  </div>
+                </>
+              )}
             </>
           )}
         </>
@@ -227,91 +261,10 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
         <div className="settings-page-content">
           <section className="profile-info-panel settings-section">
             <div className="settings-section-heading">
-              <div className="settings-section-icon"><Palette size={19} /></div>
-              <div>
-                <h2>Appearance</h2>
-                <p>Choose how LeafDoc looks on this device.</p>
-              </div>
-            </div>
-
-            <div className="settings-control-row">
-              <div className="settings-control-copy">
-                <strong>Theme</strong>
-                <span>Use a light, dark or system-matched appearance.</span>
-              </div>
-              <select
-                className="settings-select"
-                value={theme}
-                onChange={event => setTheme(event.target.value as ThemePreference)}
-                aria-label="Theme preference"
-              >
-                <option value="light">Light</option>
-                <option value="dark">Dark</option>
-                <option value="system">System</option>
-              </select>
-            </div>
-          </section>
-
-          <section className="profile-info-panel settings-section">
-            <div className="settings-section-heading">
-              <div className="settings-section-icon"><Sprout size={19} /></div>
-              <div>
-                <h2>My Garden</h2>
-                <p>Personalise how your plant collection is displayed.</p>
-              </div>
-            </div>
-
-            <div className="settings-control-row">
-              <div className="settings-control-copy">
-                <strong>Garden display</strong>
-                <span>Choose a visual layout for your plants.</span>
-              </div>
-              <div className="settings-choice-group" role="group" aria-label="Garden display">
-                <button
-                  type="button"
-                  className={gardenView === 'grid' ? 'settings-choice active' : 'settings-choice'}
-                  onClick={() => setGardenView('grid' as GardenView)}
-                  aria-pressed={gardenView === 'grid'}
-                >
-                  <Grid2X2 size={16} /> Grid
-                </button>
-                <button
-                  type="button"
-                  className={gardenView === 'list' ? 'settings-choice active' : 'settings-choice'}
-                  onClick={() => setGardenView('list' as GardenView)}
-                  aria-pressed={gardenView === 'list'}
-                >
-                  <List size={16} /> List
-                </button>
-              </div>
-            </div>
-
-            <div className="settings-control-row">
-              <div className="settings-control-copy">
-                <strong>Sort plants by</strong>
-                <span>Sorting is applied locally to your current plant collection.</span>
-              </div>
-              <select
-                className="settings-select"
-                value={gardenSort}
-                onChange={event => setGardenSort(event.target.value as GardenSort)}
-                aria-label="Sort plants"
-              >
-                <option value="recent">Recently added</option>
-                <option value="oldest">Oldest added</option>
-                <option value="name-asc">Name: A to Z</option>
-                <option value="name-desc">Name: Z to A</option>
-                <option value="crop-asc">Crop type: A to Z</option>
-              </select>
-            </div>
-          </section>
-
-          <section className="profile-info-panel settings-section">
-            <div className="settings-section-heading">
               <div className="settings-section-icon"><ShieldCheck size={19} /></div>
               <div>
                 <h2>Account Preferences</h2>
-                <p>Manage sign-out behaviour and analysis updates.</p>
+                <p>Manage your sign-out behaviour.</p>
               </div>
             </div>
 
@@ -331,31 +284,9 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
               </label>
             </div>
 
-            <div className="settings-control-row">
-              <div className="settings-control-copy">
-                <strong>Analysis completion notifications</strong>
-                <span>Show a browser notification when a leaf analysis finishes.</span>
-              </div>
-              <label className="settings-toggle">
-                <input
-                  type="checkbox"
-                  checked={analysisNotifications}
-                  onChange={event => void handleNotificationChange(event.target.checked)}
-                  aria-label="Analysis completion notifications"
-                />
-                <span className="settings-toggle-track" />
-              </label>
-            </div>
-
-            {notificationMessage && (
-              <p className="settings-feedback" role="status">
-                <CheckCircle2 size={15} /> {notificationMessage}
-              </p>
-            )}
-
             <p className="profile-data-note">
               <ShieldCheck size={15} />
-              Preferences are saved in this browser. They do not change your server account settings.
+              This preference is stored in this browser.
             </p>
           </section>
 
@@ -387,11 +318,7 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
               </details>
               <details>
                 <summary>Where are my settings saved?</summary>
-                <p>Appearance, garden display, sorting and logout confirmation preferences are saved in this browser. They are not synchronised between devices.</p>
-              </details>
-              <details>
-                <summary>Why am I not receiving browser notifications?</summary>
-                <p>Allow notifications for LeafDoc in your browser's site settings. Notifications also require this preference to be enabled here.</p>
+                <p>Your logout confirmation preference is saved in this browser and is not synchronised between devices.</p>
               </details>
             </div>
           </section>
