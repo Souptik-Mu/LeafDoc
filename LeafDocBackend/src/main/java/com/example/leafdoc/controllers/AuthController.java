@@ -27,6 +27,7 @@ public class AuthController {
     private final AuthService authService;
     @Value("${leafdoc.jwt.expiration}") private Duration tokenExpiry;
     @Value("${leafdoc.cookie.secure:false}") private boolean cookieSecure;
+    @Value("${leafdoc.cookie.same-site:Lax}") private String cookieSameSite;
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest req) {
@@ -122,7 +123,7 @@ public class AuthController {
         return ResponseCookie.from("accessToken", value)
                 .httpOnly(true)
                 .secure(cookieSecure)
-                .sameSite("Lax")
+                .sameSite(cookieSameSite)
                 .path("/")
                 .maxAge(maxAge)
                 .build();

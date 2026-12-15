@@ -61,6 +61,28 @@ public class GlobalExceptionHandler {
                 ));
     }
 
+    /// Invalid/expired verification or reset token -> 400 BAD_REQUEST
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<Map<String, String>> handleInvalidToken(InvalidTokenException ex) {
+        return ResponseEntity
+                .status(HttpStatus.BAD_REQUEST)
+                .body(Map.of(
+                        "error", "INVALID_TOKEN",
+                        "message", ex.getMessage()
+                ));
+    }
+
+    /// Conflict -> 409 CONFLICT
+    @ExceptionHandler(ConflictException.class)
+    public ResponseEntity<Map<String, String>> handleConflict(ConflictException ex) {
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
+                .body(Map.of(
+                        "error", "CONFLICT",
+                        "message", ex.getMessage()
+                ));
+    }
+
     // Access DeniedException  -> HttpStatus.FORBIDDEN //403
 
     /// Resource not found -> 404 NOT_FOUND

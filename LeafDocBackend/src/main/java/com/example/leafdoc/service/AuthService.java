@@ -5,7 +5,9 @@ import com.example.leafdoc.DTO.auth.token.PasswordResetPayload;
 import com.example.leafdoc.DTO.auth.token.PendingRegistrationPayload;
 import com.example.leafdoc.entity.VerificationToken;
 import com.example.leafdoc.entity.User;
+import com.example.leafdoc.exceptions.ConflictException;
 import com.example.leafdoc.exceptions.InvalidCredentialsException;
+import com.example.leafdoc.exceptions.InvalidTokenException;
 import com.example.leafdoc.repository.VerificationTokenRepository;
 import com.example.leafdoc.repository.UserRepository;
 import com.example.leafdoc.security.JwtService;
@@ -44,7 +46,7 @@ public class AuthService {
     private final ObjectMapper objectMapper;
 
     @Value("${leafdoc.cors.allowed-origin}")  private String frontendUrl;
-    @Value("${leafdoc.token.expiration}")     private Duration tokenExpiry;
+    @Value("${leafdoc.verification-token.expiration}")     private Duration tokenExpiry;
 
     private String generateRawToken() {
         byte[] bytes = new byte[32];
@@ -73,7 +75,7 @@ public class AuthService {
                          String password) {
 
         if (userRepo.existsByEmail(email))
-            throw new IllegalArgumentException("Email is already registered");
+            throw new ConflictException("Email is already registered");
 
         //* generate random token
         String rawToken = generateRawToken();
@@ -119,10 +121,11 @@ public class AuthService {
     public String verifyToken(String token) {
 
         VerificationToken pending = tokenRepo.findByVerificationTokenHash(hashToken(token))
-                .orElseThrow(InvalidCredentialsException::new);
+                .orElseThrow(() -> new InvalidTokenException("Verification link is invalid or has already been used"));
 
         if (!pending.getExpiresAt().isAfter(Instant.now())) {
-            throw new InvalidCredentialsException(); // InvalidTokenException();
+            tokenRepo.delete(pending);
+            throw new InvalidTokenException("Verification link has expired");
         }
 
         TokenData data = objectMapper.readValue(
@@ -131,7 +134,7 @@ public class AuthService {
         );
 
         if (!(data instanceof PendingRegistrationPayload(String name, String email, String passwordHash, Role role))) {
-            throw new InvalidCredentialsException();
+            throw new InvalidTokenException("Verification link is invalid");
         }
 
         User user = new User();
@@ -146,7 +149,7 @@ public class AuthService {
             savedUser = userRepo.saveAndFlush(user);
         } catch (DataIntegrityViolationException ex) {
             // Email may have been registered by a concurrent verification request.
-            throw new IllegalArgumentException("Email is already registered", ex);
+            throw new ConflictException("Email is already registered", ex);
         }
         tokenRepo.delete(pending);
 
@@ -176,7 +179,12 @@ public class AuthService {
     //forgotPass
     @Transactional
     public void forgetPassword(String email){
-        User user = userRepo.findByEmail(email).orElseThrow(InvalidCredentialsException::new);
+        User user = userRepo.findByEmail(email).orElse(null);
+        if (user == null) {
+            // Do not reveal whether the email exists.
+            log.debug("Password reset requested for unknown email");
+            return;
+        }
 
         String rawToken = generateRawToken();
         Instant now = Instant.now();
@@ -213,10 +221,11 @@ public class AuthService {
     public void resetPassword(String token, String newPassword) {
         VerificationToken t = tokenRepo
                 .findByVerificationTokenHash(hashToken(token))
-                .orElseThrow(InvalidCredentialsException::new);
+                .orElseThrow(() -> new InvalidTokenException("Password reset link is invalid or has already been used"));
 
         if (!t.getExpiresAt().isAfter(Instant.now())) {
-            throw new InvalidCredentialsException(); // InvalidTokenException();
+            tokenRepo.delete(t);
+            throw new InvalidTokenException("Password reset link has expired");
         }
 
         TokenData data = objectMapper.readValue(
@@ -225,15 +234,15 @@ public class AuthService {
         );
 
         if (!(data instanceof PasswordResetPayload(String email))) {
-            throw new InvalidCredentialsException();
+            throw new InvalidTokenException("Password reset link is invalid");
         }
 
         User user = userRepo.findByEmail(email)
-                .orElseThrow(InvalidCredentialsException::new);
+                .orElseThrow(() -> new InvalidTokenException("Password reset link is invalid"));
 
         int updated = userRepo.updatePasswordHash( email, passwordEncoder.encode(newPassword) );
         if (updated != 1)
-            throw new InvalidCredentialsException();
+            throw new InvalidTokenException("Password reset could not be completed");
 
         tokenRepo.delete(t);
         sessionService.revokeAllSessions(user.getId());
