@@ -20,8 +20,8 @@ public class RestClientConfig {
     @Bean("mlRestClient")
     public RestClient mlRestClient(
             RestClient.Builder builder,
-            @Value("${app.ml.service.url}") String mlUrl,
-            @Value("${app.ml.service.key}") String serviceKey
+            @Value("${leafdoc.ml.service.url}") String mlUrl,
+            @Value("${leafdoc.ml.service.key}") String serviceKey
     ) {
 
         SimpleClientHttpRequestFactory factory =

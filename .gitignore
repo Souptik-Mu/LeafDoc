@@ -1,1 +1,45 @@
+# Environment
+.env
+.env.*
+!.env.example
+!.env.sample
+
+# Java / Maven
+**/target/
+*.class
+*.log
+
+# Node / frontend
+**/node_modules/
+**/dist/
+**/dist-ssr/
+*.local
+
+# Python
+**/__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ML / data artifacts (large or generated)
+ml-service/models/*.pth
+ml-service/models/*.pt
+ml-service/models/*.onnx
+ml-service/models/*.pkl
+dataset/
+data/
+datasets/
+
+# Local secrets accidentally named
 LeafDocBackend/env
+
+# Agent / opencode local instructions
+.opencode/
+

@@ -12,7 +12,7 @@ import java.util.List;
 @Configuration
 public class CorsConfig {
 
-    @Value("${app.cors.allowed-origin}")
+    @Value("${leafdoc.cors.allowed-origin}")
     private String allowedOrigin;
 
     @Bean

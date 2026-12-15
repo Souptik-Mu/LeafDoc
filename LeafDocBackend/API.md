@@ -21,16 +21,16 @@ Login, email verification, and logout responses manipulate the `accessToken` coo
 |---|---|---|
 | Name | `accessToken` | `accessToken` |
 | HttpOnly | `true` | `true` |
-| Secure | `false` | `false` |
-| SameSite | `Lax` | `Lax` |
+| Secure | `leafdoc.cookie.secure` (`false` default) | same |
+| SameSite | `leafdoc.cookie.same-site` (`Lax` default) | same |
 | Path | `/` | `/` |
-| Max-Age | `app.jwt.expiration` (24 hours in the supplied properties) | `0` |
+| Max-Age | `leafdoc.jwt.expiration` (24 hours in the supplied properties) | `0` |
 
-The JWT expiry is configured by `app.jwt.expiration` (`24h`). Verification and password-reset tokens use `app.token.expiration` (`30m` in the supplied properties).
+The JWT expiry is configured by `leafdoc.jwt.expiration` (`24h`). Verification and password-reset tokens use `leafdoc.verification-token.expiration` (`30m` in the supplied properties).
 
-**Implementation note:** the login response currently includes the JWT in both the HTTP-only cookie and the JSON response body (`accessToken`). The cookie itself is not readable by browser JavaScript, but the JSON field is. Do not assume the token is cookie-only.
+**Implementation note:** authentication is cookie-based. The login response does not include the JWT in JSON; the server sets the HttpOnly `accessToken` cookie and the client should follow with `GET /auth/me` (credentialed).
 
-For browser clients, send credentialed requests (for example, `credentials: "include"` in `fetch`). The configured CORS policy allows credentials and one configured origin (`app.cors.allowed-origin`, currently `http://localhost:5713`).
+For browser clients, send credentialed requests (for example, `credentials: "include"` in `fetch`). The configured CORS policy allows credentials and one configured origin (`leafdoc.cors.allowed-origin`, currently `http://localhost:5713`).
 
 **Security note:** `Secure=false` and disabled CSRF protection are the current source configuration. Revisit both before deploying cookie authentication over HTTPS / cross-site production origins.
 
@@ -44,25 +44,34 @@ The security configuration explicitly permits these paths:
 | `POST` | `/auth/login` | Yes |
 | `POST` | `/auth/verify-email` | Yes |
 | `POST` | `/auth/forgot-password` | Yes |
+| `POST` | `/auth/reset-password` | Yes |
+| `GET` | `/plants/available` | Yes |
 | `GET` | `/ml/test` | Yes |
 
-All other routes require authentication. In particular, `/ml/predict`, all `/scan` routes, `/auth/me`, `/auth/logout`, and `/auth/logout-all` require an authenticated JWT.
+All other routes require authentication (including `/ml/predict`, `/scan/*`, `/plants/*` except `/plants/available`, `/profile/*`, `/auth/me`, `/auth/logout`, `/auth/logout-all`).
+
+**Rate limiting:** sensitive auth endpoints (`register`, `login`, `verify-email`, `forgot-password`, `reset-password`) are rate-limited. Exceeding the limit returns `429 Too Many Requests` with a `Retry-After` header.
 
 ### 1.3 Common error responses
 
-The global exception handler explicitly maps the following exceptions:
+The global exception handler maps the following exceptions:
 
 | Status | Error body |
 |---:|---|
 | `400 Bad Request` | `{"error":"<validation message>"}` for request DTO validation |
 | `400 Bad Request` | `{"error":"INVALID_ARGUMENT","message":"<message>"}` for `IllegalArgumentException` |
-| `401 Unauthorized` | `{"error":"<exception message>"}` for `InvalidCredentialsException` |
+| `400 Bad Request` | `{"error":"INVALID_REQUEST","message":"Malformed or invalid request"}` for malformed/type-mismatched requests |
+| `400 Bad Request` | `{"error":"INVALID_TOKEN","message":"..."}` for invalid/expired verification or password-reset tokens |
+| `401 Unauthorized` | `{"error":"<exception message>"}` for invalid login credentials |
+| `403 Forbidden` | `{"error":"ACCESS_DENIED","message":"..."}` |
 | `404 Not Found` | `{"error":"RESOURCE_NOT_FOUND","message":"<message>"}` |
+| `409 Conflict` | `{"error":"CONFLICT","message":"..."}` (e.g. duplicate registration) |
+| `429 Too Many Requests` | `{"error":"RATE_LIMITED","message":"Too many requests. Please try again later."}` with `Retry-After` header (rate-limited auth endpoints) |
 | `502 Bad Gateway` | `{"error":"ML_SERVICE_ERROR","message":"The ML service returned an unexpected response","status":"<upstream status/message>"}` |
 | `502 Bad Gateway` | `{"error":"IMAGE_STORAGE_ERROR","message":"<storage error>"}` |
 | `503 Service Unavailable` | `{"error":"ML_SERVICE_UNAVAILABLE","message":"<message>"}` |
 
-Some upload validation failures are raised as Spring `ResponseStatusException` (including `400` and `413 Payload Too Large`) and are not formatted by the custom handler above. Authentication/authorization failures and other framework errors may also use Spring's default error body.
+Some upload validation failures are raised as Spring `ResponseStatusException` (including `400` and `413 Payload Too Large`) and are returned as `{"error":"REQUEST_FAILED","message":"..."}` with the corresponding status. Authentication/authorization framework errors may also use Spring's default error body.
 
 ## 2. Authentication APIs
 
@@ -93,11 +102,11 @@ Some upload validation failures are raised as Spring `ResponseStatusException` (
 ```
 
 **Behaviour**
-- Rejects an email that already belongs to a user.
+- Rejects an email that already belongs to a user (`409 Conflict`).
 - Generates a random verification token; stores its SHA-256 hash, not the raw token.
 - Stores pending registration data with the password BCrypt-encoded and role set to `USER`.
 - Sends an email containing a frontend verification link at `/verify?token=...`.
-- The pending token expires according to `app.token.expiration` (30 minutes in the supplied properties).
+- The pending token expires according to `leafdoc.verification-token.expiration` (30 minutes in the supplied properties).
 - The user account is created only after email verification.
 
 **Success response:** no body. The endpoint does not issue a login cookie; verification does that.
@@ -131,12 +140,11 @@ Some upload validation failures are raised as Spring `ResponseStatusException` (
 
 ```json
 {
-  "message": "Login successful",
-  "accessToken": "<jwt>"
+  "message": "Login successful"
 }
 ```
 
-The same JWT is set in the `accessToken` cookie. Cookie attributes are documented in [Authentication and cookies](#11-authentication-and-cookies).
+The JWT is set in the `accessToken` cookie (HttpOnly). It is not returned in the JSON body. Cookie attributes are documented in [Authentication and cookies](#11-authentication-and-cookies).
 
 **Errors:** unknown email or incorrect password returns `401 Unauthorized` with:
 
@@ -163,7 +171,7 @@ POST /api/auth/verify-email?token=<raw-verification-token>
 
 **Behaviour:** hashes the submitted token, checks that it exists and has not expired, creates the user, deletes the pending token, creates a web-browser session, and issues a JWT. This provides automatic sign-in after successful verification.
 
-**Errors:** missing, unknown, expired, or invalid token returns `401 Unauthorized` with the invalid-credentials error body.
+**Errors:** missing, unknown, expired, or invalid/used token returns `400 Bad Request` with `INVALID_TOKEN`.
 
 ### 2.4 Forgot password
 
@@ -181,7 +189,7 @@ POST /api/auth/forgot-password?email=alex%40example.com
 
 The email is validated as nonblank and as an email address. A random token hash is stored with the configured token expiry, and an email is sent with a frontend `/reset-password?token=...` link.
 
-**Errors:** an unknown email currently returns `401 Unauthorized`. This reveals whether an account exists; consider a generic accepted response if account enumeration is not desired.
+**Behaviour:** returns `202 Accepted` even if the email is not registered (to avoid account enumeration). If the account exists, a reset token is stored and a reset email is sent.
 
 ### 2.5 Reset password
 
@@ -209,7 +217,7 @@ The email is validated as nonblank and as an email address. A random token hash 
 
 **Behaviour:** validates the hashed token and expiry, updates the password using BCrypt, deletes the reset token, and revokes all sessions belonging to the user.
 
-**Errors:** validation failure returns `400`; invalid/expired token or failed account update returns `401`.
+**Errors:** validation failure returns `400`; invalid/expired/already-used token returns `400` with `INVALID_TOKEN`.
 
 ### 2.6 Current user (Deprecated)
 
@@ -387,7 +395,8 @@ All plant endpoints require authentication. The owner is derived from the authen
 | Path | `/plants` |
 | Authentication | Required |
 | Content-Type | `application/json` |
-| Success | `201 Created`, empty body |
+| Success | `201 Created` |
+| Response | `PlantResponse` |
 
 **Request body**
 
@@ -402,6 +411,19 @@ All plant endpoints require authentication. The owner is derived from the authen
   "cropName": "Tomato"
 }
 ```
+
+**Success response**
+
+```json
+{
+  "id": 17,
+  "nickname": "Balcony Tomato",
+  "cropType": "Tomato",
+  "latestImage": null
+}
+```
+
+The response is the created plant (`PlantResponse`). `latestImage` is `null` on creation (upload image after creating the plant).
 
 The `cropName` value is looked up in the crop catalog. An unknown crop name raises `IllegalArgumentException` and maps to `400 Bad Request`.
 
@@ -530,7 +552,7 @@ All routes require authentication and verify ownership of the parent plant.
 | Form field | `file` (required) |
 | Success | `201 Created` |
 
-Image validation uses `app.image.max-size` (2 MB in the supplied properties) and `app.image.allowed-types` (JPEG, PNG, WebP). The validator checks the filename extension, declared MIME type, and file signature.
+Image validation uses `leafdoc.image.max-size` (2 MB in the supplied properties) and `leafdoc.image.allowed-types` (JPEG, PNG, WebP). The validator checks the filename extension, declared MIME type, and file signature.
 
 ```bash
 curl -X POST \
@@ -798,7 +820,8 @@ Deletes the stored image object and then the scan record.
 | `GET` | `/auth/me` | Yes | Get current principal |
 | `POST` | `/auth/logout` | Yes | Revoke current session |
 | `POST` | `/auth/logout-all` | Yes | Revoke all sessions |
-| `POST` | `/plants` | Yes | Create plant |
+| `POST` | `/plants` | Yes | Create plant (returns created plant) |
+| `GET` | `/plants/available` | No | List available crop names |
 | `GET` | `/plants` | Yes | List owned plants |
 | `GET` | `/plants/{plantId}` | Yes | Get plant details |
 | `PATCH` | `/plants/{plantId}` | Yes | Rename plant |
@@ -821,12 +844,15 @@ Values below are from the supplied `application.properties`; environment variabl
 |---|---|
 | `server.port` | `${PORT:8080}` |
 | `server.servlet.context-path` | `/api` |
-| `app.jwt.expiration` | `24h` |
-| `app.token.expiration` | `30m` |
-| `app.cors.allowed-origin` | `http://localhost:5713` |
-| `app.ml.service.url` | `http://localhost:8000` |
-| `app.image.max-size` | `2MB` |
-| `app.image.allowed-types` | `image/png,image/jpeg,image/webp` |
+| `leafdoc.jwt.expiration` | `24h` |
+| `leafdoc.verification-token.expiration` | `30m` |
+| `leafdoc.cors.allowed-origin` | `http://localhost:5713` |
+| `leafdoc.cookie.secure` | `false` (set `true` in production HTTPS) |
+| `leafdoc.cookie.same-site` | `Lax` |
+| `leafdoc.ml.service.url` | `http://localhost:8000` |
+| `leafdoc.image.max-size` | `2MB` |
+| `leafdoc.image.allowed-types` | `image/png,image/jpeg` |
+| `leafdoc.ratelimit.*` | Auth rate-limit max/window settings |
 | `supabase.bucket` | `Leafdoc_Image` |
 
-Database, mail, JWT secret, ML service key, and Supabase credentials are supplied through environment configuration and are intentionally not reproduced here._
+Database, mail, JWT secret, ML service key, and Supabase credentials are supplied through environment configuration and are intentionally not reproduced here.

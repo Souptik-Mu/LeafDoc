@@ -2,6 +2,7 @@ package com.example.leafdoc.DTO;
 
 import com.example.leafdoc.entity.User;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 import java.time.Instant;
@@ -11,6 +12,7 @@ public record UserProfileDto(
         @JsonProperty(access = JsonProperty.Access.READ_ONLY)
         Long id,
 
+        @NotBlank(message = "Name cannot be blank")
         @Size(max = 100, message = "Name cannot exceed 100 characters")
         String name,
 
