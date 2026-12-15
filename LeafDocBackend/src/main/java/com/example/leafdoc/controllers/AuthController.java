@@ -25,8 +25,8 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class AuthController {
     private final AuthService authService;
-    @Value("${app.jwt.expiration}") private Duration tokenExpiry;
-    @Value("${app.cookie.secure:false}") private boolean cookieSecure;
+    @Value("${leafdoc.jwt.expiration}") private Duration tokenExpiry;
+    @Value("${leafdoc.cookie.secure:false}") private boolean cookieSecure;
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest req) {

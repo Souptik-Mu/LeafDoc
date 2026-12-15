@@ -20,10 +20,10 @@ import java.util.stream.Collectors;
 @Component
 public class ImageValidator {
 
-    @Value("${app.image.max-size:2MB}")
+    @Value("${leafdoc.image.max-size:2MB}")
     private DataSize maxFileSize;
 
-    @Value("${app.image.allowed-types}")
+    @Value("${leafdoc.image.allowed-types}")
     private String allowedTypesProperty;
 
     private Set<String> allowedFileTypes;

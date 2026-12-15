@@ -43,8 +43,8 @@ public class AuthService {
     private final EmailService emailService;
     private final ObjectMapper objectMapper;
 
-    @Value("${app.cors.allowed-origin}")  private String frontendUrl;
-    @Value("${app.token.expiration}")     private Duration tokenExpiry;
+    @Value("${leafdoc.cors.allowed-origin}")  private String frontendUrl;
+    @Value("${leafdoc.token.expiration}")     private Duration tokenExpiry;
 
     private String generateRawToken() {
         byte[] bytes = new byte[32];

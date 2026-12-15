@@ -36,17 +36,17 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private final ConcurrentHashMap<String, WindowCounter> counters = new ConcurrentHashMap<>();
 
     public RateLimitFilter(
-            @Value("${app.ratelimit.trust-forwarded-header:false}") boolean trustForwardedHeader,
-            @Value("${app.ratelimit.login.max:10}") int loginMax,
-            @Value("${app.ratelimit.login.window:1m}") Duration loginWindow,
-            @Value("${app.ratelimit.register.max:5}") int registerMax,
-            @Value("${app.ratelimit.register.window:10m}") Duration registerWindow,
-            @Value("${app.ratelimit.forgot-password.max:5}") int forgotMax,
-            @Value("${app.ratelimit.forgot-password.window:10m}") Duration forgotWindow,
-            @Value("${app.ratelimit.reset-password.max:10}") int resetMax,
-            @Value("${app.ratelimit.reset-password.window:10m}") Duration resetWindow,
-            @Value("${app.ratelimit.verify-email.max:10}") int verifyMax,
-            @Value("${app.ratelimit.verify-email.window:10m}") Duration verifyWindow
+            @Value("${leafdoc.ratelimit.trust-forwarded-header:false}") boolean trustForwardedHeader,
+            @Value("${leafdoc.ratelimit.login.max:10}") int loginMax,
+            @Value("${leafdoc.ratelimit.login.window:1m}") Duration loginWindow,
+            @Value("${leafdoc.ratelimit.register.max:5}") int registerMax,
+            @Value("${leafdoc.ratelimit.register.window:10m}") Duration registerWindow,
+            @Value("${leafdoc.ratelimit.forgot-password.max:5}") int forgotMax,
+            @Value("${leafdoc.ratelimit.forgot-password.window:10m}") Duration forgotWindow,
+            @Value("${leafdoc.ratelimit.reset-password.max:10}") int resetMax,
+            @Value("${leafdoc.ratelimit.reset-password.window:10m}") Duration resetWindow,
+            @Value("${leafdoc.ratelimit.verify-email.max:10}") int verifyMax,
+            @Value("${leafdoc.ratelimit.verify-email.window:10m}") Duration verifyWindow
     ) {
         this.trustForwardedHeader = trustForwardedHeader;
         this.policies = Map.of(

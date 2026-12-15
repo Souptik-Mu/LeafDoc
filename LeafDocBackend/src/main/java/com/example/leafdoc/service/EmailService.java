@@ -19,7 +19,7 @@ public class EmailService {
     private final JavaMailSender mailSender;
     private final SpringTemplateEngine templateEngine; //thymeleaf
     @Value("${spring.mail.username}") private String senderEmail;
-    @Value("${app.mail.sender-name}") private String senderName;
+    @Value("${leafdoc.mail.sender-name}") private String senderName;
 
 /*
     public EmailService(JavaMailSender mailSender, SpringTemplateEngine templateEngine) {

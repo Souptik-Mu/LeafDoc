@@ -24,7 +24,7 @@ public class UserSessionService {
     private final UserRepository userRepo;
     private final JwtService jwtService;
 
-    @Value("${app.jwt.expiration}")
+    @Value("${leafdoc.jwt.expiration}")
     private Duration tokenExpiry;
 
     @Transactional
