@@ -50,6 +50,7 @@ public class SecurityConfig {
                                 "/auth/login",
                                 "/auth/forgot-password",
                                 "/auth/reset-password",
+                                "/plants/available",
                                 "/ml/test"
                         ).permitAll().anyRequest().authenticated()
                 )

@@ -43,7 +43,8 @@ public class PlantService {
     private final CropRepository cropRepo;
     private final ImageValidator imageValidator;
 
-    public void createPlant(
+    @Transactional
+    public PlantResponse createPlant(
             Long userId,
             CreatePlantRequest request
     ){
@@ -60,7 +61,16 @@ public class PlantService {
         newPlant.setNickname(request.nickname());
         newPlant.setCrop(crop);
 
-        plantRepo.save(newPlant);
+        Plant savedPlant = plantRepo.save(newPlant);
+        return PlantResponse.from(savedPlant);
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> getAvailableCrops() {
+        return cropRepo.findAllByOrderByNameAsc()
+                .stream()
+                .map(Crop::getName)
+                .toList();
     }
 
 

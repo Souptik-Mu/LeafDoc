@@ -21,6 +21,8 @@ import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
+import java.util.List;
+
 @RestController
 @RequestMapping("/plants")
 @RequiredArgsConstructor
@@ -28,15 +30,21 @@ public class PlantController {
 
     private final PlantService plantService;
 
+    @GetMapping("/available")
+    public ResponseEntity<List<String>> getAvailableCrops() {
+        return ResponseEntity.ok(plantService.getAvailableCrops());
+    }
+
     @PostMapping     // add plant
-    ResponseEntity<Void> createPlant(
+    ResponseEntity<PlantResponse> createPlant(
             @AuthenticationPrincipal AuthenticatedUserPrincipal principal,
             @Valid @RequestBody CreatePlantRequest plantRequest
     ) {
-        plantService.createPlant( principal.userId(), plantRequest );
         return ResponseEntity
                 .status(HttpStatus.CREATED)
-                .build();
+                .body(
+                        plantService.createPlant(principal.userId(), plantRequest)
+                );
     }
 
     @GetMapping     // get owned plants | GET /plants?page=0&size=20&sort=id,desc
