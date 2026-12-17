@@ -6,6 +6,7 @@ import leafdocIcon from '../assets/LEAFDOC ICON IMAGE.jpeg'
 import { navigation, personalNavigation } from '../data/NavigationData'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
+import { useProfile } from '../context/ProfileContext'
 
 type SidebarProps = {
   menuOpen: boolean
@@ -16,6 +17,7 @@ function Sidebar({ menuOpen, onNavigate }: SidebarProps) {
   const navigate = useNavigate()
   const { logout, user } = useAuth()
   const { confirmLogout } = useSettings()
+  const { profile, profileImageSrc } = useProfile()
   const [loggingOut, setLoggingOut] = useState(false)
 
   async function handleLogout() {
@@ -68,11 +70,15 @@ function Sidebar({ menuOpen, onNavigate }: SidebarProps) {
       <div className="sidebar-bottom">
         <NavLink to="/profile" className="sidebar-user" onClick={onNavigate}>
           <div className="user-avatar">
-            {(user?.name?.trim()?.[0] || 'L').toUpperCase()}
+            {profileImageSrc ? (
+              <img src={profileImageSrc} alt={`${profile?.name || "User"}'s profile`} />
+            ) : (
+              (profile?.name?.trim()?.[0] || user?.name?.trim()?.[0] || 'L').toUpperCase()
+            )}
           </div>
           <div>
-            <strong>{user?.name?.trim() || 'LeafDoc Member'}</strong>
-            <span>{user?.email || 'My LEAFDOC space'}</span>
+            <strong>{profile?.name?.trim() || user?.name?.trim() || 'LeafDoc Member'}</strong>
+            <span>{profile?.email || user?.email || 'My LEAFDOC space'}</span>
           </div>
           <ChevronRight size={17} />
         </NavLink>

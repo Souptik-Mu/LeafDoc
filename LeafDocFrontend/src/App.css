@@ -2090,3 +2090,120 @@ button {
   font-size: 13px;
   line-height: 1.7;
 }
+
+
+/* User profile picture shared by the Profile page, sidebar and topbar */
+.user-avatar,
+.topbar-avatar,
+.profile-user-avatar {
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.user-avatar img,
+.topbar-avatar img,
+.profile-user-avatar img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.topbar-avatar {
+  padding: 0;
+}
+
+.topbar-avatar img {
+  border-radius: 50%;
+}
+
+.topbar-avatar span {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.profile-user-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  object-fit: cover;
+}
+
+.profile-picture-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding: 18px 0 0;
+  margin-top: 20px;
+  border-top: 1px solid #e9ede5;
+}
+
+.profile-picture-control-copy strong {
+  display: block;
+  color: #294d35;
+  font-size: 14px;
+}
+
+.profile-picture-control-copy p {
+  margin: 5px 0 0;
+  color: #718071;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.profile-picture-file-input {
+  display: none;
+}
+
+.profile-picture-buttons {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 9px;
+}
+
+.profile-picture-buttons button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 38px;
+  padding: 0 13px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.profile-picture-upload {
+  border: 1px solid #dce8d7;
+  background: #edf4e9;
+  color: #426a43;
+}
+
+.profile-picture-remove {
+  border: 1px solid #f0deda;
+  background: #fff7f5;
+  color: #a34e42;
+}
+
+.profile-picture-buttons button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.profile-action-error {
+  margin: 12px 0 0;
+  color: #a34e42;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+@media (max-width: 600px) {
+  .profile-picture-controls {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}

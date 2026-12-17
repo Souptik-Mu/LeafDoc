@@ -1,54 +1,68 @@
-import { useEffect, useState } from 'react'
-import { BookOpen, LogOut, ShieldCheck } from 'lucide-react'
+import { useRef, useState, type ChangeEvent } from 'react'
+import { BookOpen, Camera, LogOut, ShieldCheck, Trash2 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 import type { SimplePageProps } from '../types/SimplePage'
-import type { UserProfile } from '../types/profile'
 import { authApi } from '../api/authApi'
-import { profileApi } from '../api/profileApi'
-import { getErrorMessage } from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import { useSettings } from '../context/SettingsContext'
+import { useProfile } from '../context/ProfileContext'
 
 import aboutLeafImage from '../assets/about-leaf.jpg'
 
 function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps) {
   const [loggingOut, setLoggingOut] = useState(false)
   const [loggingOutAll, setLoggingOutAll] = useState(false)
-  const [profile, setProfile] = useState<UserProfile | null>(null)
-  const [profileLoading, setProfileLoading] = useState(false)
-  const [profileError, setProfileError] = useState('')
+  const fileInputRef = useRef<HTMLInputElement>(null)
+  const [profileActionError, setProfileActionError] = useState('')
 
   const navigate = useNavigate()
   const { logout, status } = useAuth()
   const { confirmLogout, setConfirmLogout } = useSettings()
 
-  useEffect(() => {
-    if (title !== 'My Profile' || status !== 'authenticated') return
+  const {
+    profile,
+    profileImageSrc,
+    profileLoading,
+    profileUploading,
+    profileError,
+    refreshProfile,
+    uploadProfileImage,
+    removeProfileImage,
+  } = useProfile()
 
-    let cancelled = false
-    setProfileLoading(true)
-    setProfileError('')
+  async function handleProfileImageChange(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0]
+    event.target.value = ''
+    if (!file) return
 
-    profileApi.getMyProfile()
-      .then(data => {
-        if (!cancelled) setProfile(data)
-      })
-      .catch(error => {
-        if (!cancelled) {
-          setProfileError(
-            getErrorMessage(error, 'Unable to load your profile information.'),
-          )
-        }
-      })
-      .finally(() => {
-        if (!cancelled) setProfileLoading(false)
-      })
-
-    return () => {
-      cancelled = true
+    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    if (!allowedTypes.includes(file.type)) {
+      setProfileActionError('Please choose a JPG, PNG or WEBP image.')
+      return
     }
-  }, [title, status])
+    if (file.size > 2 * 1024 * 1024) {
+      setProfileActionError('The profile picture must be 2 MB or smaller.')
+      return
+    }
+
+    setProfileActionError('')
+    try {
+      await uploadProfileImage(file)
+    } catch {
+      // The shared profile context displays the API error.
+    }
+  }
+
+  async function handleRemoveProfileImage() {
+    if (!window.confirm('Remove your profile picture?')) return
+    setProfileActionError('')
+    try {
+      await removeProfileImage()
+    } catch {
+      // The shared profile context displays the API error.
+    }
+  }
 
   async function handleLogout() {
     if (loggingOut || loggingOutAll) return
@@ -165,15 +179,7 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                   <button
                     type="button"
                     className="history-link"
-                    onClick={() => {
-                      setProfile(null)
-                      setProfileError('')
-                      setProfileLoading(true)
-                      profileApi.getMyProfile()
-                        .then(setProfile)
-                        .catch(error => setProfileError(getErrorMessage(error, 'Unable to load your profile information.')))
-                        .finally(() => setProfileLoading(false))
-                    }}
+                    onClick={() => { void refreshProfile().catch(() => undefined) }}
                   >
                     Try again
                   </button>
@@ -184,10 +190,10 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                 <>
                   <div className="profile-info-panel">
                     <div className="profile-user-heading">
-                      {profile.profileImageUrl ? (
+                      {profileImageSrc ? (
                         <img
                           className="profile-user-avatar"
-                          src={profile.profileImageUrl}
+                          src={profileImageSrc}
                           alt={`${profile.name}'s profile`}
                         />
                       ) : (
@@ -226,6 +232,47 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                         <span>About Me</span>
                         <p>{profile.bio}</p>
                       </div>
+                    )}
+
+                    <div className="profile-picture-controls">
+                      <div className="profile-picture-control-copy">
+                        <strong>Profile picture</strong>
+                        <p>Choose a JPG, PNG or WEBP image (maximum 2 MB).</p>
+                      </div>
+                      <input
+                        ref={fileInputRef}
+                        className="profile-picture-file-input"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleProfileImageChange}
+                      />
+                      <div className="profile-picture-buttons">
+                        <button
+                          type="button"
+                          className="profile-picture-upload"
+                          onClick={() => fileInputRef.current?.click()}
+                          disabled={profileUploading}
+                        >
+                          <Camera size={16} />
+                          {profileUploading ? 'Uploading...' : profileImageSrc ? 'Change picture' : 'Upload picture'}
+                        </button>
+                        {profileImageSrc && (
+                          <button
+                            type="button"
+                            className="profile-picture-remove"
+                            onClick={handleRemoveProfileImage}
+                            disabled={profileUploading}
+                          >
+                            <Trash2 size={16} />
+                            Remove
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {(profileActionError || profileError) && (
+                      <p className="profile-action-error" role="alert">
+                        {profileActionError || profileError}
+                      </p>
                     )}
                   </div>
 

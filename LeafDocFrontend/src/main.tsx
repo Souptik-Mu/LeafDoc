@@ -5,13 +5,16 @@ import './index.css'
 import App from './App.tsx'
 import { AuthProvider } from './context/AuthContext.tsx'
 import { SettingsProvider } from './context/SettingsContext.tsx'
+import { ProfileProvider } from './context/ProfileContext.tsx'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <SettingsProvider>
         <AuthProvider>
-          <App />
+          <ProfileProvider>
+            <App />
+          </ProfileProvider>
         </AuthProvider>
       </SettingsProvider>
     </BrowserRouter>
