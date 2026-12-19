@@ -1,0 +1,4 @@
+..\dataset\plantvillage dataset\segmented\Grape___Black_rot\82f7d3a6-0f57-44bc-93b8-2191b9ae36c0___FAM_B.Rot 3513_final_masked.jpg
+..\dataset\plantvillage dataset\segmented\Grape___Black_rot\f075d48a-3ed3-4e9e-afd0-c0db4c15a39f___FAM_B.Rot 3572_final_masked.jpg
+..\dataset\plantvillage dataset\segmented\Grape___Leaf_blight_(Isariopsis_Leaf_Spot)\653f5793-c2ba-4e10-91a1-c1eb22791868___FAM_L.Blight 3634_final_masked.jpg
+..\dataset\plantvillage dataset\segmented\Tomato___Septoria_leaf_spot\85bec8de-5658-4162-8755-6ff26766a07d___Matt.S_CG 2724_final_masked.jpg
