@@ -2,6 +2,7 @@ package com.example.leafdoc.service;
 
 import com.example.leafdoc.entity.User;
 import com.example.leafdoc.entity.UserSession;
+import com.example.leafdoc.repository.UserRepository;
 import com.example.leafdoc.repository.UserSessionRepository;
 import com.example.leafdoc.security.JwtService;
 import lombok.RequiredArgsConstructor;
@@ -20,16 +21,24 @@ import java.util.UUID;
 public class UserSessionService {
 
     private final UserSessionRepository sessionRepo;
+    private final UserRepository userRepo;
     private final JwtService jwtService;
 
-    @Value("${app.jwt.expiration}")
+    @Value("${leafdoc.jwt.expiration}")
     private Duration tokenExpiry;
 
+    @Transactional
     public String createSession(User user, String deviceName){
+
+        // Lock the user row so concurrent logins cannot exceed the session limit.
+        User lockedUser = userRepo.findByIdForUpdate(user.getId())
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Authenticated user not found"
+                ));
 
         Instant now = Instant.now();
 
-        long active = sessionRepo.countActiveSessions(user.getId(), now);
+        long active = sessionRepo.countActiveSessions(lockedUser.getId(), now);
         if(active >= 5){
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT,
@@ -43,7 +52,7 @@ public class UserSessionService {
         UserSession session = new UserSession();
 
         session.setSessionId(sessionId);
-        session.setUser(user);
+        session.setUser(lockedUser);
         session.setDeviceName(deviceName);
         session.setCreatedAt(now);
         session.setExpiresAt(now.plus(tokenExpiry));

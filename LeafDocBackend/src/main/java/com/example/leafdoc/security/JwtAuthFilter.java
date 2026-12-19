@@ -41,7 +41,10 @@ public class JwtAuthFilter extends OncePerRequestFilter {
         String cookieToken = extractTokenFromCookie(request);
 
         if (headerToken != null && cookieToken != null && !headerToken.equals(cookieToken)) {
-                rejectRequest(response,"Conflicting authentication credentials");
+            // Ignore conflicting/stale credentials and continue anonymously.
+            // Public auth endpoints (e.g. login/reset-password) must still work when a stale cookie exists.
+            SecurityContextHolder.clearContext();
+            filterChain.doFilter(request, response);
             return;
         }
 
@@ -63,7 +66,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             );
 
             if( session.isEmpty() ){
-                    rejectRequest(response,"Session expired or revoked");
+                // Session was revoked/expired (e.g. after password reset). Treat as anonymous.
+                SecurityContextHolder.clearContext();
+                filterChain.doFilter(request, response);
                 return;
             }
 
@@ -79,9 +84,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             SecurityContextHolder.setContext(context);
 
         }catch (JwtException | IllegalArgumentException e){
-            System.out.println("JWT Validation Failed: " + e.getMessage());
-                rejectRequest(response,"Invalid or expired token");
-            return;
+            // Invalid/expired token: treat as anonymous so public endpoints remain usable.
+            SecurityContextHolder.clearContext();
         }
         filterChain.doFilter(request, response);
     }

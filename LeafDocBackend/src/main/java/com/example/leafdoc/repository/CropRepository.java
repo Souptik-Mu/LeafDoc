@@ -5,6 +5,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface CropRepository extends JpaRepository<Crop, Long> {
@@ -22,4 +23,6 @@ public interface CropRepository extends JpaRepository<Crop, Long> {
             WHERE c.name = :name
             """)
     Optional<Crop> findByName(@Param("name") String name);
+
+    List<Crop> findAllByOrderByNameAsc();
 }

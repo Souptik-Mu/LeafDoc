@@ -21,8 +21,8 @@ public class JwtService {
     private final Duration accessTokenExpiry;
 
     public JwtService(
-            @Value("${app.jwt.secret}") String key,
-            @Value("${app.jwt.expiration}") Duration expiration
+            @Value("${leafdoc.jwt.secret}") String key,
+            @Value("${leafdoc.jwt.expiration}") Duration expiration
     ) {
         secretKey = Keys.hmacShaKeyFor(
                 //key.getBytes(StandardCharsets.UTF_8)

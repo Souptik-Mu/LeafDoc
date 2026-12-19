@@ -43,7 +43,8 @@ public class PlantService {
     private final CropRepository cropRepo;
     private final ImageValidator imageValidator;
 
-    public void createPlant(
+    @Transactional
+    public PlantResponse createPlant(
             Long userId,
             CreatePlantRequest request
     ){
@@ -60,7 +61,16 @@ public class PlantService {
         newPlant.setNickname(request.nickname());
         newPlant.setCrop(crop);
 
-        plantRepo.save(newPlant);
+        Plant savedPlant = plantRepo.save(newPlant);
+        return PlantResponse.from(savedPlant);
+    }
+
+    @Transactional(readOnly = true)
+    public List<String> getAvailableCrops() {
+        return cropRepo.findAllByOrderByNameAsc()
+                .stream()
+                .map(Crop::getName)
+                .toList();
     }
 
 
@@ -145,12 +155,33 @@ public class PlantService {
                 .orElseThrow(ResourceNotFoundException::new);
 
         List<PlantImage> images = plantImageRepo.findAllByPlantId(plantId);
+        List<String> objectPaths = images.stream()
+                .map(PlantImage::getObjectPath)
+                .toList();
 
-        for (PlantImage image : images) {   /// Delete all images from Supabase
-            imageStorageClient.delete(image.getObjectPath());
-        }
         plantImageRepo.deleteAll(images);
         plantRepo.delete(pl);
+        plantRepo.flush();
+
+        // Delete storage objects only after the DB transaction commits.
+        TransactionSynchronizationManager.registerSynchronization(
+                new TransactionSynchronization() {
+                    @Override
+                    public void afterCommit() {
+                        for (String path : objectPaths) {
+                            try {
+                                imageStorageClient.delete(path);
+                            } catch (RuntimeException ex) {
+                                log.error(
+                                        "Failed to delete plant image from storage after commit: {}",
+                                        path,
+                                        ex
+                                );
+                            }
+                        }
+                    }
+                }
+        );
     }
 
     /* * | Plant Image CRUD | * */
