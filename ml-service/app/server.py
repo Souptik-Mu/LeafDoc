@@ -17,7 +17,7 @@ from fastapi.responses import JSONResponse, RedirectResponse
 
 import config
 from imageProcessor import ImageProcessor
-from ml.model import PlantDiseaseModel
+from ml.model_v5 import PlantDiseaseModelV5
 from dto.types import (
     PredictionItemDTO,
     PredictionResponseDTO,
@@ -30,7 +30,7 @@ class Server:
         self.app = FastAPI(title=config.APP_TITLE)
 
         self.image_processor = ImageProcessor()
-        self.model = PlantDiseaseModel()
+        self.model = PlantDiseaseModelV5()
 
         self._configure_routes()
 
@@ -82,9 +82,7 @@ class Server:
         return JSONResponse(
             status_code=500,
             content={
-                "detail": "Something went wrong",
-                "type": type(exc).__name__,
-                "msg": str(exc),
+                "detail": "Internal server error. Please try again later."
             },
         )
 
