@@ -1,5 +1,5 @@
 import { useRef, useState, type ChangeEvent } from 'react'
-import { BookOpen, Camera, LogOut, ShieldCheck, Trash2 } from 'lucide-react'
+import { BookOpen, Camera, Eye, LogOut, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
 import type { SimplePageProps } from '../types/SimplePage'
@@ -15,6 +15,8 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
   const [loggingOutAll, setLoggingOutAll] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const [profileActionError, setProfileActionError] = useState('')
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false)
+  const [viewProfileImage, setViewProfileImage] = useState(false)
 
   const navigate = useNavigate()
   const { logout, status } = useAuth()
@@ -127,7 +129,7 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
         </div>
       </div>
 
-      {bannerImage && (
+      {bannerImage && title !== 'My Profile' && title !== 'Settings' && (
         <div className={`simple-page-banner ${bannerClass}`}>
           <img
             src={bannerImage}
@@ -237,7 +239,7 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                     <div className="profile-picture-controls">
                       <div className="profile-picture-control-copy">
                         <strong>Profile picture</strong>
-                        <p>Choose a JPG, PNG or WEBP image (maximum 2 MB).</p>
+                        <p>Manage your picture. JPG, PNG or WEBP · maximum 2 MB.</p>
                       </div>
                       <input
                         ref={fileInputRef}
@@ -246,26 +248,60 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                         accept="image/jpeg,image/png,image/webp"
                         onChange={handleProfileImageChange}
                       />
-                      <div className="profile-picture-buttons">
+                      <div className="profile-picture-menu-wrap">
                         <button
                           type="button"
-                          className="profile-picture-upload"
-                          onClick={() => fileInputRef.current?.click()}
+                          className="profile-picture-upload profile-picture-menu-trigger"
+                          onClick={() => setProfileMenuOpen(open => !open)}
+                          aria-expanded={profileMenuOpen}
+                          aria-haspopup="menu"
                           disabled={profileUploading}
                         >
-                          <Camera size={16} />
-                          {profileUploading ? 'Uploading...' : profileImageSrc ? 'Change picture' : 'Upload picture'}
+                          <Camera size={19} />
+                          {profileUploading ? 'Uploading...' : 'Upload picture'}
                         </button>
-                        {profileImageSrc && (
-                          <button
-                            type="button"
-                            className="profile-picture-remove"
-                            onClick={handleRemoveProfileImage}
-                            disabled={profileUploading}
-                          >
-                            <Trash2 size={16} />
-                            Remove
-                          </button>
+                        {profileMenuOpen && (
+                          <div className="profile-picture-menu" role="menu">
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setProfileMenuOpen(false)
+                                fileInputRef.current?.click()
+                              }}
+                              disabled={profileUploading}
+                            >
+                              <Upload size={18} />
+                              Change profile picture
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setProfileMenuOpen(false)
+                                if (profileImageSrc) setViewProfileImage(true)
+                                else setProfileActionError('You have not uploaded a profile picture yet.')
+                              }}
+                              disabled={!profileImageSrc}
+                            >
+                              <Eye size={18} />
+                              View profile picture
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className="profile-picture-menu-remove"
+                              onClick={() => {
+                                setProfileMenuOpen(false)
+                                if (profileImageSrc) void handleRemoveProfileImage()
+                                else setProfileActionError('There is no profile picture to remove.')
+                              }}
+                              disabled={!profileImageSrc || profileUploading}
+                            >
+                              <Trash2 size={18} />
+                              Remove profile picture
+                            </button>
+                          </div>
                         )}
                       </div>
                     </div>
@@ -275,6 +311,28 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                       </p>
                     )}
                   </div>
+
+                  {viewProfileImage && profileImageSrc && (
+                    <div className="profile-image-viewer" role="dialog" aria-modal="true" aria-label="Profile picture">
+                      <button
+                        type="button"
+                        className="profile-image-viewer-backdrop"
+                        aria-label="Close profile picture"
+                        onClick={() => setViewProfileImage(false)}
+                      />
+                      <div className="profile-image-viewer-content">
+                        <button
+                          type="button"
+                          className="profile-image-viewer-close"
+                          onClick={() => setViewProfileImage(false)}
+                        >
+                          Close
+                        </button>
+                        <img src={profileImageSrc} alt={`${profile.name}'s full-size profile`} />
+                        <strong>{profile.name}</strong>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="profile-logout-panel">
                     <div>
@@ -386,6 +444,20 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
               <p className="about-leafdoc-footnote">LeafDoc analysis results are intended as guidance and should be considered alongside careful observation of your plants.</p>
             </div>
           </section>
+        </div>
+      )}
+
+      {bannerImage && (title === 'My Profile' || title === 'Settings') && (
+        <div className={`simple-page-banner ${bannerClass}`}>
+          <img
+            src={bannerImage}
+            alt={bannerAlt ?? 'Green plants growing in natural light'}
+          />
+          <div className="simple-page-banner-overlay" />
+          <div className="simple-page-banner-copy">
+            <span>{bannerLabel}</span>
+            <h2>{bannerHeading}</h2>
+          </div>
         </div>
       )}
     </section>

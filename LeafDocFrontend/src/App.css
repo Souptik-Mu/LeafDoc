@@ -221,7 +221,7 @@ button {
 
 .sidebar-user > div:nth-child(2) {
   display: flex;
-  flex: 1;
+  flex: auto;
   flex-direction: column;
   gap: 3px;
 }
@@ -1232,8 +1232,8 @@ button {
 .leaf-upload-heading p { margin: 4px 0 0; color: #113107; font-size: 11px; }
 .leaf-file-input { display: none; }
 .leaf-upload-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin-top: 21px; }
-.leaf-choose-button, .leaf-analyse-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 0 17px; border: 1px solid #dce7d7; border-radius: 8px; background: #f4f7f1; color: #165c10; font-size: 11px; font-weight: 700; cursor: pointer; }
-.leaf-analyse-button { border-color: #9cbc9f; background: #74af7a; color: white; }
+.leaf-choose-button, .leaf-analyse-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 0 17px; border: 1px solid #dce7d7; border-radius: 8px; background: #579a14; color: #155d0f; font-size: 11px; font-weight: 700; cursor: pointer; }
+.leaf-analyse-button { border-color: #9cbc9f; background: #46ac50; color: white; }
 .leaf-analyse-button:disabled { opacity: .65; cursor: wait; }
 .leaf-file-hint { max-width: 260px; overflow: hidden; color: #929e8f; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
 .leaf-preview { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 17px; color: #6e8068; font-size: 10px; }
@@ -2241,4 +2241,281 @@ button {
     height: 88px !important;
     font-size: 34px !important;
   }
+}
+
+/* LEAFDOC VISUAL REFRESH — frontend presentation only */
+/* Dashboard colour palette */
+.dashboard-stat-card {
+  border-color: #d8e8d2 !important;
+  background: linear-gradient(135deg, #f0f8e9 0%, #e3f0dc 100%) !important;
+  box-shadow: 0 8px 24px rgba(54, 91, 48, 0.09) !important;
+}
+.dashboard-stat-card:nth-child(2) {
+  border-color: #d7e7df !important;
+  background: linear-gradient(135deg, #edf8f2 0%, #dff0e8 100%) !important;
+}
+.dashboard-stat-icon {
+  width: 56px !important; height: 56px !important; border-radius: 17px !important;
+  background: #d4e9c9 !important; color: #244d2c !important;
+}
+.dashboard-stat-card:nth-child(2) .dashboard-stat-icon { background: #d1e9dc !important; color: #245b43 !important; }
+.dashboard-stat-label, .dashboard-stat-caption { color: #263b2b !important; }
+.dashboard-stat-card strong { color: #173c23 !important; }
+.dashboard-recent-panel {
+  border-color: #dce9d7 !important; background: #f7fbf3 !important;
+  box-shadow: 0 8px 24px rgba(54, 91, 48, 0.07) !important;
+}
+.dashboard-recent-panel:nth-child(2) { background: #f2f9f5 !important; }
+.dashboard-panel-heading { border-color: #dce9d7 !important; }
+.dashboard-panel-kicker { color: #315a38 !important; }
+.dashboard-panel-heading h3, .dashboard-plant-copy strong, .dashboard-scan-title { color: #172b1b !important; }
+.dashboard-plant-list li, .dashboard-scan-list li {
+  padding: 14px 10px !important; margin: 5px 0 !important;
+  border: 1px solid #e0ebda !important; border-radius: 12px !important; background: #fff !important;
+}
+.dashboard-plant-icon { background: #e1f0d9 !important; color: #285b32 !important; }
+.dashboard-scan-date, .dashboard-plant-copy span { color: #344b38 !important; }
+.dashboard-panel-link, .dashboard-empty a { color: #244d2c !important; }
+.dashboard-empty { color: #244d2c !important; }
+.dashboard-empty p { color: #263b2b !important; }
+
+/* Profile image and information panels */
+.profile-info-panel, .profile-logout-panel {
+  border-color: #dce9d7 !important; background: #f7fbf3 !important; color: #17251a !important;
+}
+.profile-user-heading { align-items: center !important; gap: 22px !important; }
+.profile-user-avatar {
+  flex: 0 0 136px !important; width: 136px !important; height: 136px !important;
+  min-width: 136px !important; border: 4px solid #dcebd5 !important;
+  border-radius: 50% !important; background: #e4f1dc !important;
+  color: #21472a !important; font-size: 54px !important; overflow: hidden !important;
+}
+.profile-user-avatar img { width: 100% !important; height: 100% !important; object-fit: cover !important; }
+.profile-user-heading h2, .profile-info-heading h2, .profile-info-item strong, .profile-logout-panel strong { color: #17251a !important; }
+.profile-user-heading p, .profile-info-item span, .profile-bio, .profile-logout-panel p { color: #263b2b !important; }
+.profile-info-item, .profile-bio { background: #edf5e8 !important; }
+.profile-status { background: #dcefdc !important; color: #194b25 !important; }
+.profile-picture-controls { background: #edf5e8 !important; border-color: #dce9d7 !important; }
+
+/* Settings and FAQ */
+.settings-section { background: #f7fbf3 !important; border-color: #dce9d7 !important; }
+.settings-section-heading h2, .settings-control-copy strong, .settings-faq-list summary, .about-leafdoc-copy h2 { color: #17251a !important; }
+.settings-section-heading p, .settings-control-copy span, .settings-faq-list details p, .about-leafdoc-copy p, .about-leafdoc-copy li { color: #263b2b !important; }
+.settings-faq-list details { background: #edf5e8 !important; border-color: #d8e8d2 !important; }
+.settings-section-icon { background: #dcebd5 !important; color: #21472a !important; }
+.settings-control-row { border-color: #dce9d7 !important; }
+.about-leafdoc { background: #f3f8ee !important; }
+
+/* Profile and Settings banner image follows the page content. */
+.simple-page:has(.profile-page-banner), .simple-page:has(.settings-page-banner) { display: flex !important; flex-direction: column !important; }
+.simple-page:has(.profile-page-banner) > .simple-page-heading, .simple-page:has(.settings-page-banner) > .simple-page-heading { order: 1; }
+.simple-page:has(.profile-page-banner) > .profile-info-panel,
+.simple-page:has(.profile-page-banner) > .profile-logout-panel,
+.simple-page:has(.settings-page-banner) > .settings-page-content { order: 2; }
+.simple-page:has(.profile-page-banner) > .profile-page-banner,
+.simple-page:has(.settings-page-banner) > .settings-page-banner { order: 3; margin-top: 26px; }
+
+/* Small interface copy is at least 16px; dark text and light botanical palette. */
+.app-shell :is(p, span, small, label, summary, a, button, strong, li, input, select, textarea) { font-size: max(16px, 1em) !important; }
+.app-shell :is(p, span, small, label, summary, a, button, strong, li) { color: #17251a; }
+.app-shell :is(.dashboard-stat-label, .dashboard-stat-caption, .dashboard-panel-kicker,
+  .dashboard-plant-copy span, .dashboard-scan-date, .profile-user-heading p,
+  .profile-info-item span, .profile-logout-panel p, .settings-section-heading p,
+  .settings-control-copy span, .settings-faq-list details p, .about-leafdoc-copy p,
+  .about-leafdoc-copy li) { color: #263b2b !important; }
+
+@media (max-width: 650px) {
+  .profile-user-heading { align-items: flex-start !important; flex-wrap: wrap !important; }
+  .profile-user-avatar { flex-basis: 104px !important; width: 104px !important; height: 104px !important; min-width: 104px !important; font-size: 42px !important; }
+  .profile-user-heading > div:nth-child(2) { flex: 1 1 calc(100% - 126px) !important; }
+  .simple-page-banner { height: 245px !important; }
+  .simple-page-banner-copy { left: 20px !important; right: 20px !important; }
+  .simple-page-banner-copy h2 { font-size: 32px !important; }
+}
+
+/* LEAFDOC DESIGN REFINEMENT — stronger botanical section colours */
+.dashboard-stat-card {
+  background: linear-gradient(135deg, #76b34a 0%, #c9e3b9 100%) !important;
+  border-color: #b5d39f !important;
+}
+.dashboard-stat-card:nth-child(2) {
+  background: linear-gradient(135deg, #97d6fa 0%, #bfe2d1 100%) !important;
+  border-color: #a8d2bd !important;
+}
+.dashboard-recent-panel {
+  background: #bbd1a6 !important;
+  border-color: #c6dcb8 !important;
+}
+.dashboard-recent-panel:nth-child(2) {
+  background: #b2ddf1 !important;
+  border-color: #b9daca !important;
+}
+.dashboard-plant-list li { background: #f1f7e9 !important; border-color: #d1e2c4 !important; }
+.dashboard-scan-list li { background: #eaf5ef !important; border-color: #c7e0d2 !important; }
+.dashboard-plant-icon { background: #cce4bd !important; }
+
+/* Keep the original meaningful red / green / orange result colours. */
+.status-disease_detected {
+  background: #f5b8b2 !important;
+  border: 1px solid #e58c83 !important;
+  color: #8f1d16 !important;
+}
+.status-healthy {
+  background: #bfe4c4 !important;
+  border: 1px solid #8fc99a !important;
+  color: #175b2b !important;
+}
+.status-uncertain {
+  background: #f8d99a !important;
+  border: 1px solid #e9bd62 !important;
+  color: #754700 !important;
+}
+
+/* Profile picture control and its three-option menu. */
+.profile-user-avatar {
+  flex-basis: 150px !important;
+  width: 150px !important;
+  height: 150px !important;
+  min-width: 150px !important;
+  font-size: 58px !important;
+}
+.profile-picture-controls {
+  background: #dcebd2 !important;
+  border: 1px solid #bfd7b2 !important;
+  border-radius: 14px !important;
+  padding: 18px !important;
+}
+.profile-picture-control-copy strong { color: #173c23 !important; font-size: 17px !important; }
+.profile-picture-control-copy p { color: #294b32 !important; font-size: 16px !important; }
+.profile-picture-menu-wrap { position: relative; }
+.profile-picture-menu-trigger {
+  min-height: 48px !important;
+  padding: 0 20px !important;
+  border: 1px solid #477c4c !important;
+  border-radius: 10px !important;
+  background: #4f8a55 !important;
+  color: #fff !important;
+  font-size: 16px !important;
+  box-shadow: 0 5px 14px rgba(38, 91, 47, .16);
+}
+.profile-picture-menu-trigger:hover { background: #3e7545 !important; }
+.profile-picture-menu {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 9px);
+  right: 0;
+  width: min(290px, calc(100vw - 48px));
+  padding: 7px;
+  border: 1px solid #b9d3ae;
+  border-radius: 13px;
+  background: #f1f7e9;
+  box-shadow: 0 14px 34px rgba(32, 61, 34, .2);
+}
+.profile-picture-menu button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 11px;
+  padding: 13px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: #1c3823 !important;
+  text-align: left;
+  font-size: 16px !important;
+  font-weight: 650;
+  cursor: pointer;
+}
+.profile-picture-menu button:hover:not(:disabled) { background: #dcebd2; }
+.profile-picture-menu button:disabled { opacity: .45; cursor: not-allowed; }
+.profile-picture-menu .profile-picture-menu-remove { color: #982e27 !important; }
+.profile-image-viewer {
+  position: fixed;
+  z-index: 1000;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+.profile-image-viewer-backdrop {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  background: rgba(10, 24, 13, .78);
+  cursor: pointer;
+}
+.profile-image-viewer-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  flex-direction: column;
+  gap: 14px;
+  max-width: min(560px, 90vw);
+  max-height: 90vh;
+  padding: 20px;
+  border: 1px solid #c5dcb9;
+  border-radius: 18px;
+  background: #edf5e7;
+  color: #17251a;
+}
+.profile-image-viewer-content img {
+  display: block;
+  width: min(420px, 75vw);
+  height: min(420px, 65vh);
+  border-radius: 12px;
+  object-fit: contain;
+  background: #071001;
+}
+.profile-image-viewer-content strong { font-size: 18px !important; }
+.profile-image-viewer-close {
+  align-self: flex-end;
+  padding: 8px 15px;
+  border: 1px solid #9cbd8e;
+  border-radius: 8px;
+  background: #d5e8c9;
+  color: #173c23;
+  font-size: 16px !important;
+  font-weight: 700;
+  cursor: pointer;
+}
+@media (max-width: 650px) {
+  .profile-user-avatar {
+    flex-basis: 116px !important;
+    width: 116px !important;
+    height: 116px !important;
+    min-width: 116px !important;
+    font-size: 46px !important;
+  }
+  .profile-picture-menu { right: 0; left: auto; }
+}
+/* Fix sidebar profile text overflowing outside the sidebar */
+.sidebar-user {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.sidebar-user > div:nth-child(2) {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+}
+
+.sidebar-user strong {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.sidebar-user span {
+  display: block;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  line-height: 1.4;
 }
