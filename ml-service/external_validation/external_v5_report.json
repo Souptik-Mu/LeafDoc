@@ -11,19 +11,25 @@
             "prediction_successful": 5,
             "evaluated_against_assigned_label": 5,
             "top1_correct": 1,
-            "top1_accuracy_percent": 20.0
+            "top1_accuracy_percent": 20.0,
+            "technically_accepted_evaluated": 4,
+            "technically_accepted_correct": 0,
+            "technically_accepted_accuracy_percent": 0.0
         },
         "difficult": {
             "total_images": 5,
             "technical_validation_passed": 5,
             "prediction_successful": 5,
-            "evaluated_against_assigned_label": 4,
+            "evaluated_against_assigned_label": 5,
             "top1_correct": 1,
-            "top1_accuracy_percent": 25.0
+            "top1_accuracy_percent": 20.0,
+            "technically_accepted_evaluated": 5,
+            "technically_accepted_correct": 1,
+            "technically_accepted_accuracy_percent": 20.0
         }
     },
     "label_note": "Expected labels are assigned from image filenames and source descriptions. They are not independently laboratory-confirmed diagnoses. Accuracy is therefore provisional.",
-    "validation_note": "Technical validation uses the existing ImageProcessor.decode. Model inference is attempted separately, even if technical validation rejects an image.",
+    "validation_note": "Technical validation uses the existing ImageProcessor.decode. Model inference is attempted separately, even if technical validation rejects an image. Technically accepted accuracy includes only images that pass technical validation and have a successful prediction with an assigned expected label.",
     "results": [
         {
             "group": "clear",
@@ -175,13 +181,13 @@
             "width": 384,
             "height": 379,
             "file_size_bytes": 34478,
-            "expected_label": "",
+            "expected_label": "Tomato___Spider_mites Two-spotted_spider_mite",
             "technical_validation": "PASS",
             "validation_error": "",
             "prediction_status": "SUCCESS",
             "predicted_label": "Strawberry___Leaf_scorch",
             "confidence": 0.8424,
-            "top1_correct": null,
+            "top1_correct": false,
             "top3_predictions": "[{\"class_label\": \"Strawberry___Leaf_scorch\", \"confidence\": 0.8424}, {\"class_label\": \"Tomato___Late_blight\", \"confidence\": 0.0466}, {\"class_label\": \"Pepper,_bell___healthy\", \"confidence\": 0.0176}]",
             "prediction_error": ""
         }

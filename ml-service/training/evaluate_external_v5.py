@@ -1,8 +1,8 @@
-﻿import csv
+
+import csv
 import json
 import sys
 from pathlib import Path
-from collections import defaultdict
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -20,7 +20,7 @@ LABELS = {
     "tomato_late_blight": "Tomato___Late_blight",
     "tomato_leaf_mold": "Tomato___Leaf_Mold",
     "tomato_septoria": "Tomato___Septoria_leaf_spot",
-    "tomato_spider_mites": "Tomato___Spider_mites",
+    "tomato_spider_mites": "Tomato___Spider_mites Two-spotted_spider_mite",
 }
 
 EXTERNAL_DIR = ROOT / "external_validation"
@@ -53,6 +53,7 @@ for group in ["clear", "difficult"]:
         if expected_label not in model.class_names:
             expected_label = None
 
+        # Technical image validation.
         technical_status = "PASS"
         validation_error = ""
 
@@ -63,6 +64,7 @@ for group in ["clear", "difficult"]:
             technical_status = "REJECT"
             validation_error = str(exc)
 
+        # Model inference is attempted separately.
         prediction_status = "SUCCESS"
         prediction_error = ""
         top_predictions = []
@@ -154,27 +156,57 @@ for group in ["clear", "difficult"]:
         and row["top1_correct"] is not None
     ]
 
+    # Include only images that passed technical validation
+    # and also had a successful prediction with an assigned label.
+    technically_accepted = [
+        row for row in successful
+        if row["technical_validation"] == "PASS"
+    ]
+
     correct_count = sum(
         row["top1_correct"] is True for row in successful
     )
 
+    accepted_correct_count = sum(
+        row["top1_correct"] is True
+        for row in technically_accepted
+    )
+
     summary[group] = {
         "total_images": len(group_results),
+
         "technical_validation_passed": sum(
             row["technical_validation"] == "PASS"
             for row in group_results
         ),
+
         "prediction_successful": sum(
             row["prediction_status"] == "SUCCESS"
             for row in group_results
         ),
+
         "evaluated_against_assigned_label": len(successful),
+
         "top1_correct": correct_count,
+
         "top1_accuracy_percent": (
             round(100 * correct_count / len(successful), 2)
             if successful else None
         ),
+
+        "technically_accepted_evaluated": len(technically_accepted),
+
+        "technically_accepted_correct": accepted_correct_count,
+
+        "technically_accepted_accuracy_percent": (
+            round(
+                100 * accepted_correct_count / len(technically_accepted),
+                2
+            )
+            if technically_accepted else None
+        ),
     }
+
 
 report = {
     "model_name": model.MODEL_NAME,
@@ -191,7 +223,9 @@ report = {
     "validation_note": (
         "Technical validation uses the existing ImageProcessor.decode. "
         "Model inference is attempted separately, even if technical "
-        "validation rejects an image."
+        "validation rejects an image. Technically accepted accuracy "
+        "includes only images that pass technical validation and have "
+        "a successful prediction with an assigned expected label."
     ),
     "results": results,
 }
