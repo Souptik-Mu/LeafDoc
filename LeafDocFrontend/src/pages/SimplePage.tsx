@@ -1,4 +1,4 @@
-import { useRef, useState, type ChangeEvent } from 'react'
+import { useEffect, useRef, useState, type ChangeEvent } from 'react'
 import { BookOpen, Camera, Eye, LogOut, ShieldCheck, Trash2, Upload } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 
@@ -14,9 +14,31 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
   const [loggingOut, setLoggingOut] = useState(false)
   const [loggingOutAll, setLoggingOutAll] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
+  const profileMenuRef = useRef<HTMLDivElement>(null)
   const [profileActionError, setProfileActionError] = useState('')
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [viewProfileImage, setViewProfileImage] = useState(false)
+
+  useEffect(() => {
+    if (!profileMenuOpen) return
+
+    function handleOutsidePointer(event: PointerEvent) {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(event.target as Node)) {
+        setProfileMenuOpen(false)
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key === 'Escape') setProfileMenuOpen(false)
+    }
+
+    document.addEventListener('pointerdown', handleOutsidePointer)
+    document.addEventListener('keydown', handleEscape)
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsidePointer)
+      document.removeEventListener('keydown', handleEscape)
+    }
+  }, [profileMenuOpen])
 
   const navigate = useNavigate()
   const { logout, status } = useAuth()
@@ -192,17 +214,81 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                 <>
                   <div className="profile-info-panel">
                     <div className="profile-user-heading">
-                      {profileImageSrc ? (
-                        <img
-                          className="profile-user-avatar"
-                          src={profileImageSrc}
-                          alt={`${profile.name}'s profile`}
+                      <div className="profile-avatar-action-wrap" ref={profileMenuRef}>
+                        {profileImageSrc ? (
+                          <img
+                            className="profile-user-avatar"
+                            src={profileImageSrc}
+                            alt={`${profile.name}'s profile`}
+                          />
+                        ) : (
+                          <div className="profile-user-avatar">
+                            {(profile.name?.trim()?.[0] || 'L').toUpperCase()}
+                          </div>
+                        )}
+                        <input
+                          ref={fileInputRef}
+                          className="profile-picture-file-input"
+                          type="file"
+                          accept="image/jpeg,image/png,image/webp"
+                          onChange={handleProfileImageChange}
                         />
-                      ) : (
-                        <div className="profile-user-avatar">
-                          {(profile.name?.trim()?.[0] || 'L').toUpperCase()}
-                        </div>
-                      )}
+                        <button
+                          type="button"
+                          className="profile-avatar-camera-button"
+                          onClick={() => setProfileMenuOpen(open => !open)}
+                          aria-label="Manage profile picture"
+                          aria-expanded={profileMenuOpen}
+                          aria-haspopup="menu"
+                          disabled={profileUploading}
+                          title={profileUploading ? 'Uploading picture...' : 'Manage profile picture'}
+                        >
+                          <Camera size={22} strokeWidth={2.2} />
+                        </button>
+                        {profileMenuOpen && (
+                          <div className="profile-picture-menu" role="menu" aria-label="Profile picture options">
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setProfileMenuOpen(false)
+                                fileInputRef.current?.click()
+                              }}
+                              disabled={profileUploading}
+                            >
+                              <Upload size={19} />
+                              <span>Change picture</span>
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              onClick={() => {
+                                setProfileMenuOpen(false)
+                                if (profileImageSrc) setViewProfileImage(true)
+                                else setProfileActionError('You have not uploaded a profile picture yet.')
+                              }}
+                              disabled={!profileImageSrc}
+                            >
+                              <Eye size={19} />
+                              <span>View picture</span>
+                            </button>
+                            <button
+                              type="button"
+                              role="menuitem"
+                              className="profile-picture-menu-remove"
+                              onClick={() => {
+                                setProfileMenuOpen(false)
+                                if (profileImageSrc) void handleRemoveProfileImage()
+                                else setProfileActionError('There is no profile picture to remove.')
+                              }}
+                              disabled={!profileImageSrc || profileUploading}
+                            >
+                              <Trash2 size={19} />
+                              <span>Remove picture</span>
+                            </button>
+                          </div>
+                        )}
+                      </div>
                       <div>
                         <h2>{profile.name}</h2>
                         <p>{profile.email}</p>
@@ -236,75 +322,6 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                       </div>
                     )}
 
-                    <div className="profile-picture-controls">
-                      <div className="profile-picture-control-copy">
-                        <strong>Profile picture</strong>
-                        <p>Manage your picture. JPG, PNG or WEBP · maximum 2 MB.</p>
-                      </div>
-                      <input
-                        ref={fileInputRef}
-                        className="profile-picture-file-input"
-                        type="file"
-                        accept="image/jpeg,image/png,image/webp"
-                        onChange={handleProfileImageChange}
-                      />
-                      <div className="profile-picture-menu-wrap">
-                        <button
-                          type="button"
-                          className="profile-picture-upload profile-picture-menu-trigger"
-                          onClick={() => setProfileMenuOpen(open => !open)}
-                          aria-expanded={profileMenuOpen}
-                          aria-haspopup="menu"
-                          disabled={profileUploading}
-                        >
-                          <Camera size={19} />
-                          {profileUploading ? 'Uploading...' : 'Upload picture'}
-                        </button>
-                        {profileMenuOpen && (
-                          <div className="profile-picture-menu" role="menu">
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setProfileMenuOpen(false)
-                                fileInputRef.current?.click()
-                              }}
-                              disabled={profileUploading}
-                            >
-                              <Upload size={18} />
-                              Change profile picture
-                            </button>
-                            <button
-                              type="button"
-                              role="menuitem"
-                              onClick={() => {
-                                setProfileMenuOpen(false)
-                                if (profileImageSrc) setViewProfileImage(true)
-                                else setProfileActionError('You have not uploaded a profile picture yet.')
-                              }}
-                              disabled={!profileImageSrc}
-                            >
-                              <Eye size={18} />
-                              View profile picture
-                            </button>
-                            <button
-                              type="button"
-                              role="menuitem"
-                              className="profile-picture-menu-remove"
-                              onClick={() => {
-                                setProfileMenuOpen(false)
-                                if (profileImageSrc) void handleRemoveProfileImage()
-                                else setProfileActionError('There is no profile picture to remove.')
-                              }}
-                              disabled={!profileImageSrc || profileUploading}
-                            >
-                              <Trash2 size={18} />
-                              Remove profile picture
-                            </button>
-                          </div>
-                        )}
-                      </div>
-                    </div>
                     {(profileActionError || profileError) && (
                       <p className="profile-action-error" role="alert">
                         {profileActionError || profileError}

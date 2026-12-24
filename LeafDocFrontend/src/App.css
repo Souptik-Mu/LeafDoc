@@ -2519,3 +2519,174 @@ button {
   word-break: break-word;
   line-height: 1.4;
 }
+/* Profile avatar camera control and horizontal action menu */
+.profile-avatar-action-wrap {
+  position: relative;
+  z-index: 35;
+  flex: 0 0 150px;
+  width: 150px;
+  height: 150px;
+}
+
+.profile-avatar-action-wrap .profile-user-avatar {
+  display: grid;
+  width: 150px !important;
+  height: 150px !important;
+  min-width: 150px !important;
+  margin: 0;
+}
+
+.profile-avatar-camera-button {
+  position: absolute;
+  right: -2px;
+  bottom: 3px;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  border: 3px solid #f7fbf3;
+  border-radius: 50%;
+  background: #e7eee3;
+  color: #203d27;
+  box-shadow: 0 3px 12px rgba(24, 48, 28, .2);
+  cursor: pointer;
+}
+
+.profile-avatar-camera-button:hover:not(:disabled) {
+  background: #d4e6ca;
+}
+
+.profile-avatar-camera-button:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.profile-picture-file-input {
+  display: none;
+}
+
+.profile-avatar-action-wrap .profile-picture-menu {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: auto;
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  width: min(510px, calc(100vw - 48px));
+  padding: 10px;
+  border: 1px solid #b8d0ad;
+  border-radius: 14px;
+  background: #edf5e8;
+  box-shadow: 0 14px 34px rgba(32, 61, 34, .22);
+}
+
+.profile-avatar-action-wrap .profile-picture-menu button {
+  display: flex;
+  min-width: 0;
+  min-height: 76px;
+  flex-direction: column;
+  justify-content: center;
+  gap: 7px;
+  padding: 10px 7px;
+  border: 1px solid #d2e2ca;
+  border-radius: 10px;
+  background: #f8fbf5;
+  color: #203d27 !important;
+  text-align: center;
+  font-size: 15px !important;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.profile-avatar-action-wrap .profile-picture-menu button:hover:not(:disabled) {
+  background: #dcebd2;
+  border-color: #a9c69d;
+}
+
+.profile-avatar-action-wrap .profile-picture-menu button:disabled {
+  opacity: .48;
+  cursor: not-allowed;
+}
+
+.profile-avatar-action-wrap .profile-picture-menu .profile-picture-menu-remove {
+  color: #982e27 !important;
+}
+
+@media (max-width: 650px) {
+  .profile-avatar-action-wrap {
+    flex-basis: 116px;
+    width: 116px;
+    height: 116px;
+  }
+
+  .profile-avatar-action-wrap .profile-user-avatar {
+    width: 116px !important;
+    height: 116px !important;
+    min-width: 116px !important;
+  }
+
+  .profile-avatar-camera-button {
+    right: -4px;
+    bottom: 0;
+    width: 42px;
+    height: 42px;
+  }
+
+  .profile-avatar-action-wrap .profile-picture-menu {
+    left: 0;
+    width: min(450px, calc(100vw - 32px));
+    gap: 5px;
+    padding: 7px;
+  }
+
+  .profile-avatar-action-wrap .profile-picture-menu button {
+    min-height: 72px;
+    padding: 8px 4px;
+    font-size: 13px !important;
+  }
+}
+
+
+/* LeafDoc logo visibility and sizing across authenticated pages */
+.brand-mark {
+  width: 56px;
+  height: 56px;
+  flex: 0 0 56px;
+}
+
+.topbar-heading {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  min-width: 0;
+}
+
+.topbar-leafdoc-logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  flex: 0 0 64px;
+  object-fit: contain;
+  border-radius: 11px;
+  background: #fff;
+}
+
+@media (max-width: 760px) {
+  /* Keep the previous compact mobile logo treatment. */
+  .brand-mark {
+    width: 39px;
+    height: 39px;
+    flex: 0 0 39px;
+  }
+
+  .topbar-leafdoc-logo {
+    display: none;
+  }
+
+  .topbar-heading {
+    flex: 1;
+    justify-content: flex-end;
+  }
+}

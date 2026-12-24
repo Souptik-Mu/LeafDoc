@@ -273,3 +273,42 @@
   color: var(--green-dark);
   text-decoration: underline;
 }
+
+/* Requested sign-in/sign-up readability and logo sizing */
+.auth-logo {
+  width: 64px;
+  height: 64px;
+  padding: 3px;
+}
+
+.auth-brand,
+.auth-mobile-brand {
+  font-size: 16px;
+}
+
+.auth-kicker,
+.auth-visual-copy p,
+.auth-visual-footer,
+.auth-subtitle,
+.auth-form label,
+.auth-input-wrap input,
+.auth-submit,
+.auth-switch,
+.auth-legal,
+.auth-error,
+.verify-note,
+.forgot-password-row a {
+  font-size: 16px;
+}
+
+.auth-input-wrap input::placeholder {
+  font-size: 16px;
+}
+
+@media (max-width: 850px) {
+  /* Preserve the existing compact logo size on mobile. */
+  .auth-logo {
+    width: 43px;
+    height: 43px;
+  }
+}
