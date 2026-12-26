@@ -36,6 +36,10 @@ public class AuthController {
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, authCookie(jwt, tokenExpiry).toString())
+                .header(
+                        HttpHeaders.AUTHORIZATION,
+                        "Bearer " + jwt
+                )
                 .body(Map.of("message", "Login successful"));
     }
 
@@ -54,6 +58,10 @@ public class AuthController {
 
         return  ResponseEntity.status(HttpStatus.CREATED)
                 .header(HttpHeaders.SET_COOKIE, authCookie(jwt, tokenExpiry).toString())
+                .header(
+                        HttpHeaders.AUTHORIZATION,
+                        "Bearer " + jwt
+                )
                 .build();
     }
 
