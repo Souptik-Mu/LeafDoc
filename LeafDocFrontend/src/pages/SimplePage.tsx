@@ -60,9 +60,9 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
     event.target.value = ''
     if (!file) return
 
-    const allowedTypes = ['image/jpeg', 'image/png', 'image/webp']
+    const allowedTypes = ['image/jpeg', 'image/png']
     if (!allowedTypes.includes(file.type)) {
-      setProfileActionError('Please choose a JPG, PNG or WEBP image.')
+      setProfileActionError('Unsupported image format. Please choose a JPG, JPEG or PNG image.')
       return
     }
     if (file.size > 2 * 1024 * 1024) {
@@ -230,7 +230,7 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                           ref={fileInputRef}
                           className="profile-picture-file-input"
                           type="file"
-                          accept="image/jpeg,image/png,image/webp"
+                          accept=".jpg,.jpeg,.png,image/jpeg,image/png"
                           onChange={handleProfileImageChange}
                         />
                         <button
@@ -289,6 +289,7 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                           </div>
                         )}
                       </div>
+                      
                       <div>
                         <h2>{profile.name}</h2>
                         <p>{profile.email}</p>
@@ -313,7 +314,12 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                         <span>Member Since</span>
                         <strong>{new Date(profile.joinedAt).toLocaleDateString()}</strong>
                       </div>
+
                     </div>
+                    <div className="profile-picture-upload-hint">
+                        <strong>Profile picture</strong>
+                        <span>JPG, JPEG or PNG · Maximum file size: 2 MB</span>
+                      </div>
 
                     {profile.bio && (
                       <div className="profile-bio">
@@ -428,7 +434,7 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
               </details>
               <details>
                 <summary>Which image formats can I upload?</summary>
-                <p>LeafDoc accepts JPG, PNG and WEBP images. The current backend upload limit is 2 MB per image.</p>
+                <p>Profile pictures: JPG, JPEG or PNG only, up to 2 MB. Leaf analysis image limits may differ.</p>
               </details>
               <details>
                 <summary>How do I analyse a leaf?</summary>

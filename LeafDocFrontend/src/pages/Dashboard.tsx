@@ -6,7 +6,6 @@ import {
   BookOpen,
   Flower2,
   Leaf,
-  LoaderCircle,
   Sprout,
 } from 'lucide-react'
 import { NavLink } from 'react-router-dom'
@@ -217,10 +216,17 @@ function Dashboard() {
             </div>
 
             {plantLoading && plants.length === 0 && (
-              <p className="dashboard-loading">
-                <LoaderCircle size={17} className="spin" />
-                Loading your plants...
-              </p>
+              <div className="dashboard-list-skeleton" role="status" aria-label="Loading your plants">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <div className="dashboard-skeleton-row" key={index}>
+                    <span className="dashboard-skeleton-avatar skeleton-shimmer" />
+                    <span className="dashboard-skeleton-copy">
+                      <i className="skeleton-shimmer" />
+                      <i className="short skeleton-shimmer" />
+                    </span>
+                  </div>
+                ))}
+              </div>
             )}
 
             {plantError && (
@@ -268,10 +274,18 @@ function Dashboard() {
             </div>
 
             {scanLoading && scans.length === 0 && (
-              <p className="dashboard-loading">
-                <LoaderCircle size={17} className="spin" />
-                Loading your analyses...
-              </p>
+              <div className="dashboard-list-skeleton" role="status" aria-label="Loading your analyses">
+                {Array.from({ length: 3 }).map((_, index) => (
+                  <div className="dashboard-skeleton-row" key={index}>
+                    <span className="dashboard-skeleton-avatar scan skeleton-shimmer" />
+                    <span className="dashboard-skeleton-copy">
+                      <i className="skeleton-shimmer" />
+                      <i className="short skeleton-shimmer" />
+                    </span>
+                    <i className="dashboard-skeleton-badge skeleton-shimmer" />
+                  </div>
+                ))}
+              </div>
             )}
 
             {scanError && (

@@ -2690,3 +2690,443 @@ button {
     justify-content: flex-end;
   }
 }
+
+
+/* ------------------------------------------------------------------
+   LeafDoc responsive polish: mobile stacking, topbar identity,
+   garden hierarchy, skeleton loading and layout stability.
+   ------------------------------------------------------------------ */
+
+/* Keep the drawer above every page-level floating control (including
+   the profile avatar camera button and its menu). */
+.sidebar {
+  z-index: 1200 !important;
+  isolation: isolate;
+}
+
+.sidebar.sidebar-open {
+  z-index: 1200 !important;
+}
+
+.app-shell,
+.main-area,
+.page-content {
+  min-width: 0;
+}
+
+.topbar {
+  min-height: 84px;
+  height: 84px;
+  gap: 18px;
+}
+
+.topbar-brand {
+  display: flex;
+  min-width: 0;
+  flex: 1 1 auto;
+  align-items: center;
+  gap: 18px;
+}
+
+.topbar-leafdoc-logo {
+  display: block;
+  width: 60px;
+  height: 60px;
+  flex: 0 0 60px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #fff;
+}
+
+.topbar-breadcrumb {
+  min-width: 0;
+  color: #344b36;
+  font-size: 18px !important;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.topbar-breadcrumb span {
+  padding: 0 10px;
+}
+
+.topbar-right {
+  flex: 0 0 auto;
+  gap: 16px;
+}
+
+.topbar-message {
+  font-size: 18px !important;
+  color: #405b43;
+  white-space: nowrap;
+}
+
+.topbar-avatar {
+  width: 54px !important;
+  height: 54px !important;
+  min-width: 54px;
+  flex: 0 0 54px !important;
+}
+
+.topbar-avatar span,
+.topbar-avatar svg {
+  font-size: 20px;
+  width: 22px;
+  height: 22px;
+}
+
+/* Nickname is the primary plant-card title; crop is supporting metadata. */
+.garden-plant-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+}
+
+.garden-plant-details h3.garden-plant-nickname {
+  order: 0;
+  margin: 0;
+  color: #24452b;
+  font-size: 23px;
+  font-weight: 700;
+  line-height: 1.18;
+  overflow-wrap: anywhere;
+}
+
+.garden-plant-info .garden-crop-label {
+  order: 1;
+  display: inline-flex;
+  align-items: center;
+  width: fit-content;
+  padding: 5px 10px;
+  border: 1px solid #c9dfbd;
+  border-radius: 999px;
+  background: #e5f1dc;
+  color: #416b3d;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: .35px;
+  text-transform: none;
+}
+
+/* Purpose-specific button colours. */
+.garden-card-actions .garden-view-button {
+  border-color: #b8d9dc;
+  background: #e0f1f1;
+  color: #185b61;
+  font-size: 14px;
+  font-weight: 700;
+}
+.garden-card-actions .garden-view-button:hover {
+  background: #cbe7e8;
+}
+
+.garden-card-actions .garden-analyze-button {
+  border-color: #a8cfa7;
+  background: #d8eed5;
+  color: #245e2b;
+  font-size: 14px;
+  font-weight: 700;
+}
+.garden-card-actions .garden-analyze-button:hover {
+  background: #c4e5bf;
+}
+
+.garden-card-actions .garden-rename-button {
+  border-color: #e5d2a4;
+  background: #fff1cf;
+  color: #79551a;
+  font-size: 14px;
+  font-weight: 700;
+}
+.garden-card-actions .garden-rename-button:hover {
+  background: #f8e4ae;
+}
+
+.garden-card-actions .garden-delete-button {
+  border-color: #e7b9b5;
+  background: #fbe4e1;
+  color: #923b34;
+  font-size: 14px;
+  font-weight: 700;
+}
+.garden-card-actions .garden-delete-button:hover {
+  background: #f5d0cb;
+}
+
+.garden-card-actions button:focus-visible,
+.topbar a:focus-visible,
+.mobile-menu:focus-visible {
+  outline: 3px solid #8ebd78;
+  outline-offset: 3px;
+}
+
+/* Shared shimmer effect. */
+.skeleton-shimmer {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: linear-gradient(90deg, #e5ecdf 20%, #f3f7ef 38%, #e5ecdf 58%);
+  background-size: 220% 100%;
+  animation: leafdoc-skeleton-wave 1.35s ease-in-out infinite;
+}
+
+@keyframes leafdoc-skeleton-wave {
+  0% { background-position: 100% 0; }
+  100% { background-position: -100% 0; }
+}
+
+.dashboard-list-skeleton {
+  display: grid;
+  gap: 13px;
+  min-height: 190px;
+  align-content: start;
+  padding: 2px 0;
+}
+
+.dashboard-skeleton-row {
+  display: flex;
+  min-height: 48px;
+  align-items: center;
+  gap: 12px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: rgba(255,255,255,.48);
+}
+
+.dashboard-skeleton-avatar {
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+  border-radius: 11px;
+}
+.dashboard-skeleton-avatar.scan { border-radius: 50%; }
+
+.dashboard-skeleton-copy {
+  display: grid;
+  flex: 1;
+  gap: 7px;
+}
+.dashboard-skeleton-copy i {
+  display: block;
+  width: 68%;
+  height: 10px;
+  border-radius: 6px;
+}
+.dashboard-skeleton-copy i.short { width: 42%; height: 8px; }
+.dashboard-skeleton-badge {
+  width: 76px;
+  height: 23px;
+  flex: 0 0 76px;
+  border-radius: 999px;
+}
+
+.garden-skeleton-grid {
+  min-height: 0;
+  align-content: start;
+}
+.garden-skeleton-card {
+  pointer-events: none;
+  min-height: 250px;
+}
+.garden-skeleton-image {
+  width: 100%;
+  height: 145px;
+}
+.garden-skeleton-card .garden-plant-details {
+  min-height: 105px;
+}
+.garden-skeleton-line {
+  width: 72%;
+  height: 18px;
+  border-radius: 7px;
+}
+.garden-skeleton-line.short {
+  width: 38%;
+  height: 14px;
+}
+.garden-skeleton-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+.garden-skeleton-actions span {
+  width: 82px;
+  height: 34px;
+  border-radius: 8px;
+}
+
+/* Reserve predictable space so data arriving doesn't jump the page. */
+.dashboard-recent-panel {
+  min-height: 300px;
+}
+.dashboard-stat-card {
+  min-height: 118px;
+}
+.garden-plant-card {
+  min-height: 150px;
+}
+.garden-plant-image {
+  aspect-ratio: 16 / 10;
+}
+.garden-plant-image > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.garden-list-heading {
+  min-height: 42px;
+}
+.garden-content {
+  min-width: 0;
+}
+.garden-plant-grid {
+  align-items: stretch;
+  gap: 16px;
+}
+.garden-plant-card,
+.dashboard-recent-panel,
+.dashboard-stat-card {
+  contain: layout paint;
+}
+
+@media (max-width: 1100px) {
+  .topbar {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+  .topbar-message { display: none; }
+}
+
+@media (max-width: 760px) {
+  /* Drawer sits above the page, while retaining its old hidden/visible motion. */
+  .sidebar {
+    z-index: 1200 !important;
+    top: 0;
+    bottom: 0;
+    height: 100dvh;
+    max-height: 100dvh;
+    overflow: hidden;
+  }
+  .sidebar.sidebar-open {
+    z-index: 1200 !important;
+  }
+
+  .topbar {
+    height: 65px;
+    min-height: 65px;
+    padding: 0 14px;
+    gap: 9px;
+  }
+  .topbar-brand {
+    gap: 0;
+    flex: 1 1 auto;
+  }
+  .topbar-leafdoc-logo {
+    display: none !important;
+  }
+  .topbar-breadcrumb {
+    margin: 0 0 0 8px;
+    font-size: 18px !important;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .topbar-right { gap: 8px; }
+  .topbar-avatar {
+    width: 48px !important;
+    height: 48px !important;
+    min-width: 48px;
+    flex-basis: 48px !important;
+  }
+
+  .garden-plant-details h3.garden-plant-nickname {
+    font-size: 22px;
+  }
+  .garden-plant-info .garden-crop-label {
+    font-size: 14px;
+  }
+  .garden-card-actions {
+    width: 100%;
+    gap: 8px;
+  }
+  .garden-card-actions button {
+    min-height: 40px;
+    padding: 8px 11px;
+  }
+  .garden-skeleton-grid {
+    min-height: 0;
+  }
+  .garden-skeleton-card {
+    min-height: 300px;
+  }
+}
+
+@media (max-width: 420px) {
+  .topbar {
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .topbar-breadcrumb {
+    font-size: 18px !important;
+  }
+  .topbar-avatar {
+    width: 44px !important;
+    height: 44px !important;
+    min-width: 44px;
+    flex-basis: 44px !important;
+  }
+  .garden-card-actions button {
+    flex: 1 1 calc(50% - 8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer {
+    animation: none;
+  }
+}
+
+
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 760px) {
+  .sidebar-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1190;
+    display: block;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: rgba(17, 31, 19, .42);
+    cursor: pointer;
+  }
+  .sidebar {
+    z-index: 1200 !important;
+  }
+}
+.garden-add-button, .garden-submit-button { background: #46ed6d; color: #dcebd9; border-color: #455b49; }
+.garden-add-button:hover , .garden-submit-button:hover{ background: #21690f; color: #dcebd9; border-color: #455b49; }
+
+/* Profile picture upload guidance */
+.profile-picture-upload-hint {
+  display: flex;
+  flex-direction: row;
+  gap: 10px;
+  max-width: 600px;
+  padding: 11px 14px;
+  border: 10px solid #f2f5f1;
+  border-radius: 12px;
+  background: #e5f1dc;
+  color: #203b24;
+}
+.profile-picture-upload-hint strong { font-size: 16px !important; color: #203b24 !important; }
+.profile-picture-upload-hint span { font-size: 16px !important; line-height: 1.4; color: #304d34 !important; }
+.profile-action-error { color: #a32620 !important; font-weight: 600; }
+@media (max-width: 650px) {
+  .profile-picture-upload-hint { max-width: 100%; flex: 1 1 100%; }
+}

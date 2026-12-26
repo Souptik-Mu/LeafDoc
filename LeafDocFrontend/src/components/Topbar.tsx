@@ -1,4 +1,5 @@
 import { UserRound } from 'lucide-react'
+import leafdocIcon from '../assets/LEAFDOC ICON IMAGE.jpeg'
 import { NavLink } from 'react-router-dom'
 
 import { useProfile } from '../context/ProfileContext'
@@ -24,8 +25,11 @@ function Topbar({ onToggleMenu, menuOpen }: TopbarProps) {
         <span />
       </button>
 
-      <div className="topbar-breadcrumb">
-        Your garden <span>/</span> Overview
+      <div className="topbar-brand">
+        <img className="topbar-leafdoc-logo" src={leafdocIcon} alt="LeafDoc logo" />
+        <div className="topbar-breadcrumb">
+          Your garden <span>/</span> Overview
+        </div>
       </div>
 
       <div className="topbar-right">

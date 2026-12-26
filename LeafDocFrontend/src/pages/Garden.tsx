@@ -218,27 +218,35 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
     setError('')
     setSuccess('')
 
-    try {
-      const updatedPlant = await plantApi.renamePlant(
-        plant.id,
-        cleanName
+    const previousNickname = plant.nickname
+    // Update the card immediately; restore the previous name if the API fails.
+    setPlants(current =>
+      current.map(item =>
+        item.id === plant.id ? { ...item, nickname: cleanName } : item
       )
+    )
+    setEditingId(null)
+    setEditingName('')
+
+    try {
+      const updatedPlant = await plantApi.renamePlant(plant.id, cleanName)
+      const confirmedName = updatedPlant.nickname || cleanName
 
       setPlants(current =>
         current.map(item =>
-          item.id === plant.id
-            ? {
-              ...item,
-              nickname: updatedPlant.nickname || cleanName,
-            }
-            : item
+          item.id === plant.id ? { ...item, nickname: confirmedName } : item
         )
       )
 
       setEditingId(null)
       setEditingName('')
-      setSuccess(`Plant renamed successfully to "${updatedPlant.nickname}".`)
+      setSuccess(`Plant renamed successfully to "${confirmedName}".`)
     } catch (err) {
+      setPlants(current =>
+        current.map(item =>
+          item.id === plant.id ? { ...item, nickname: previousNickname } : item
+        )
+      )
       setError(getErrorMessage(err, 'Unable to rename this plant.'))
     } finally {
       setRenamingId(null)
@@ -255,16 +263,15 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
     setDeletingId(plant.id)
     setError('')
     setSuccess('')
+    const previousPlants = plants
+    // Remove the card immediately; restore it if the server rejects deletion.
+    setPlants(current => current.filter(item => item.id !== plant.id))
 
     try {
       await plantApi.deletePlant(plant.id)
-
-      setPlants(current =>
-        current.filter(item => item.id !== plant.id)
-      )
-
       setSuccess(`${plant.nickname} was removed from your garden.`)
     } catch (err) {
+      setPlants(previousPlants)
       setError(getErrorMessage(err, 'Unable to remove this plant.'))
     } finally {
       setDeletingId(null)
@@ -420,12 +427,20 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
         </div>
 
         {loading ? (
-          <div className="garden-empty-state">
-            <div className="garden-empty-icon">
-              <Sprout size={30} />
-            </div>
-            <h3>Loading your garden...</h3>
-            <p>Please wait while we fetch your plants.</p>
+          <div className={`garden-plant-grid garden-skeleton-grid ${gardenView === 'list' ? 'garden-plant-list' : ''}`} role="status" aria-label="Loading your plants">
+            {Array.from({ length: 3 }).map((_, index) => (
+              <article className="garden-plant-card garden-skeleton-card" key={index}>
+                <div className="garden-skeleton-image skeleton-shimmer" />
+                <div className="garden-plant-details">
+                  <div className="garden-skeleton-line skeleton-shimmer" />
+                  <div className="garden-skeleton-line short skeleton-shimmer" />
+                  <div className="garden-skeleton-actions">
+                    <span className="skeleton-shimmer" />
+                    <span className="skeleton-shimmer" />
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         ) : plants.length === 0 ? (
           <div className="garden-empty-state">
@@ -465,10 +480,6 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
 
                 <div className="garden-plant-details">
                   <div className="garden-plant-info">
-                    <span className="garden-crop-label">
-                      {plant.cropType}
-                    </span>
-
                     {editingId === plant.id ? (
                       <div className="garden-rename-form">
                         <label htmlFor={`rename-plant-${plant.id}`}>
@@ -512,7 +523,12 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
                         </div>
                       </div>
                     ) : (
-                      <h3>{plant.nickname}</h3>
+                      <>
+                        <h3 className="garden-plant-nickname">{plant.nickname}</h3>
+                        <span className="garden-crop-label">
+                          {plant.cropType}
+                        </span>
+                      </>
                     )}
                   </div>
 
@@ -551,7 +567,7 @@ function Garden({ bannerImage, bannerAlt }: GardenProps) {
                         type="button"
                         className="garden-delete-button"
                         onClick={() => void handleDeletePlant(plant)}
-                        disabled={deletingId === plant.id || renamingId !== null}
+                        disabled={deletingId !== null || renamingId !== null}
                         aria-label={`Remove ${plant.nickname}`}
                         title="Remove plant"
                       >

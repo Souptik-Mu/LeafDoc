@@ -13,6 +13,14 @@ function AppLayout() {
 
   return (
     <div className={`app-shell theme-${pageTheme}`}>
+      {menuOpen && (
+        <button
+          type="button"
+          className="sidebar-backdrop"
+          aria-label="Close navigation menu"
+          onClick={closeMenu}
+        />
+      )}
       <Sidebar menuOpen={menuOpen} onNavigate={closeMenu} />
 
       <main className="main-area">
