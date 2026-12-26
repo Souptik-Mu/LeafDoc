@@ -387,3 +387,149 @@
     flex-wrap: wrap;
   }
 }
+
+/* Plant Rename Feature */
+
+.garden-rename-form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.garden-rename-form label {
+  color: #405641;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.garden-rename-form input {
+  width: 100%;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid #dce5d8;
+  border-radius: 8px;
+  outline: none;
+  background: #fff;
+  color: #344b35;
+  font: inherit;
+  font-size: 12px;
+}
+
+.garden-rename-form input:focus {
+  border-color: #668c65;
+  box-shadow: 0 0 0 3px rgba(102, 140, 101, 0.12);
+}
+
+.garden-rename-form small {
+  color: #899487;
+  font-size: 10px;
+}
+
+.garden-rename-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.garden-rename-save,
+.garden-rename-cancel,
+.garden-rename-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 8px 10px;
+  border: 1px solid #dce7d8;
+  border-radius: 7px;
+  font-size: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.garden-rename-save {
+  border-color: #315d36;
+  background: #315d36;
+  color: #fff;
+}
+
+.garden-rename-save:hover {
+  background: #244c2c;
+}
+
+.garden-rename-cancel {
+  background: #f5f7f3;
+  color: #596b58;
+}
+
+.garden-rename-cancel:hover {
+  background: #e9eee6;
+}
+
+.garden-rename-button {
+  background: #f5f9f2;
+  color: #315d36;
+}
+
+.garden-rename-button:hover {
+  background: #e9f2e5;
+}
+
+.garden-rename-save:disabled,
+.garden-rename-cancel:disabled,
+.garden-rename-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+
+/* User preference: compact list layout for My Garden */
+.garden-plant-list {
+  display: flex;
+  flex-direction: column;
+  gap: 13px;
+}
+
+.garden-plant-list .garden-plant-card {
+  display: grid;
+  grid-template-columns: 170px minmax(0, 1fr);
+  align-items: stretch;
+}
+
+.garden-plant-list .garden-plant-image {
+  height: 100%;
+  min-height: 155px;
+}
+
+.garden-plant-list .garden-plant-details {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 20px;
+}
+
+.garden-plant-list .garden-plant-info {
+  flex: 1;
+}
+
+@media (max-width: 600px) {
+  .garden-plant-list .garden-plant-card {
+    grid-template-columns: 105px minmax(0, 1fr);
+  }
+
+  .garden-plant-list .garden-plant-image {
+    min-height: 150px;
+  }
+
+  .garden-plant-list .garden-plant-details {
+    align-items: flex-start;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    padding: 13px;
+  }
+}
