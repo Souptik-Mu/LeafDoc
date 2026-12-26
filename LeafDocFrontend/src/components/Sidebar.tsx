@@ -48,7 +48,7 @@ function Sidebar({ menuOpen, onNavigate }: SidebarProps) {
               <NavLink key={path} to={path} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={onNavigate}>
                 <Icon size={19} strokeWidth={1.8} />
                 <span>{label}</span>
-                {path === '/analysis' && <span className="nav-new">NEW</span>}
+                {path === '/analysis'}
               </NavLink>
             ))}
           </nav>

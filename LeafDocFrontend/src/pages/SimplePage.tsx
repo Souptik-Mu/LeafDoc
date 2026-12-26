@@ -18,6 +18,9 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
   const [profileActionError, setProfileActionError] = useState('')
   const [profileMenuOpen, setProfileMenuOpen] = useState(false)
   const [viewProfileImage, setViewProfileImage] = useState(false)
+  const [editingBio, setEditingBio] = useState(false)
+  const [bioDraft, setBioDraft] = useState('')
+  const [savingBio, setSavingBio] = useState(false)
 
   useEffect(() => {
     if (!profileMenuOpen) return
@@ -53,6 +56,7 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
     refreshProfile,
     uploadProfileImage,
     removeProfileImage,
+    updateProfile,
   } = useProfile()
 
   async function handleProfileImageChange(event: ChangeEvent<HTMLInputElement>) {
@@ -85,6 +89,19 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
       await removeProfileImage()
     } catch {
       // The shared profile context displays the API error.
+    }
+  }
+
+  async function handleSaveBio() {
+    setSavingBio(true)
+    setProfileActionError('')
+    try {
+      await updateProfile({ bio: bioDraft })
+      setEditingBio(false)
+    } catch {
+      // The shared profile context displays the API error. Keep the text so it can be retried.
+    } finally {
+      setSavingBio(false)
     }
   }
 
@@ -196,7 +213,7 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                 </div>
               )}
 
-              {profileError && (
+              {profileError && !profile && (
                 <div className="profile-info-panel" role="alert">
                   <h2>Unable to load profile</h2>
                   <p>{profileError}</p>
@@ -289,14 +306,18 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
                           </div>
                         )}
                       </div>
-                      
+
                       <div>
                         <h2>{profile.name}</h2>
                         <p>{profile.email}</p>
                       </div>
                       <span className="profile-status">Active</span>
                     </div>
-
+                    {(profileActionError || profileError) && (
+                      <p className="profile-action-error" role="alert">
+                        {profileActionError || profileError}
+                      </p>
+                    )}
                     <div className="profile-info-heading">
                       <h2>Account Information</h2>
                     </div>
@@ -317,22 +338,53 @@ function SimplePage({ title, subtitle, bannerImage, bannerAlt }: SimplePageProps
 
                     </div>
                     <div className="profile-picture-upload-hint">
-                        <strong>Profile picture</strong>
-                        <span>JPG, JPEG or PNG · Maximum file size: 2 MB</span>
-                      </div>
+                      <strong>Profile picture</strong>
+                      <span>JPG, JPEG or PNG · Maximum file size: 2 MB</span>
+                    </div>
 
-                    {profile.bio && (
-                      <div className="profile-bio">
-                        <span>About Me</span>
-                        <p>{profile.bio}</p>
-                      </div>
-                    )}
+                    <div className="profile-bio">
+                      <label htmlFor="profile-bio-input">About Me</label>
 
-                    {(profileActionError || profileError) && (
-                      <p className="profile-action-error" role="alert">
-                        {profileActionError || profileError}
-                      </p>
-                    )}
+                      {editingBio ? (
+                        <>
+                          <textarea
+                            id="profile-bio-input"
+                            value={bioDraft}
+                            onChange={event => setBioDraft(event.target.value)}
+                            maxLength={1000}
+                            rows={4}
+                            placeholder="Tell us about your plants and gardening"
+                            autoFocus
+                          />
+                          <small>{bioDraft.length} / 1000</small>
+                          <div className="profile-bio-actions">
+                            <button type="button" onClick={() => void handleSaveBio()} disabled={savingBio}>
+                              {savingBio ? 'Saving...' : 'Save bio'}
+                            </button>
+                            <button type="button" onClick={() => setEditingBio(false)} disabled={savingBio}>
+                              Cancel
+                            </button>
+                          </div>
+                        </>
+                      ) : (
+                        <>
+                          <p>{profile.bio || 'You have not written a bio yet.'}</p>
+                          <div className="profile-bio-actions">
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setBioDraft(profile.bio ?? '')
+                                setEditingBio(true)
+                              }}
+                            >
+                              {profile.bio ? 'Edit bio' : 'Add bio'}
+                            </button>
+                          </div>
+                        </>
+                      )}
+                    </div>
+
+
                   </div>
 
                   {viewProfileImage && profileImageSrc && (
