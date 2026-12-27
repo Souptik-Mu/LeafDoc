@@ -5,6 +5,8 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import leafdocIcon from '../assets/LEAFDOC ICON IMAGE.jpeg'
 import { navigation, personalNavigation } from '../data/NavigationData'
 import { useAuth } from '../context/AuthContext'
+import { useSettings } from '../context/SettingsContext'
+import { useProfile } from '../context/ProfileContext'
 
 type SidebarProps = {
   menuOpen: boolean
@@ -13,11 +15,14 @@ type SidebarProps = {
 
 function Sidebar({ menuOpen, onNavigate }: SidebarProps) {
   const navigate = useNavigate()
-  const { logout } = useAuth()
+  const { logout, user } = useAuth()
+  const { confirmLogout } = useSettings()
+  const { profile, profileImageSrc } = useProfile()
   const [loggingOut, setLoggingOut] = useState(false)
 
   async function handleLogout() {
     if (loggingOut) return
+    if (confirmLogout && !window.confirm('Are you sure you want to log out?')) return
     setLoggingOut(true)
     try {
       await logout()
@@ -43,7 +48,7 @@ function Sidebar({ menuOpen, onNavigate }: SidebarProps) {
               <NavLink key={path} to={path} className={({ isActive }) => `nav-link ${isActive ? 'active' : ''}`} onClick={onNavigate}>
                 <Icon size={19} strokeWidth={1.8} />
                 <span>{label}</span>
-                {path === '/analysis' && <span className="nav-new">NEW</span>}
+                {path === '/analysis'}
               </NavLink>
             ))}
           </nav>
@@ -64,8 +69,17 @@ function Sidebar({ menuOpen, onNavigate }: SidebarProps) {
 
       <div className="sidebar-bottom">
         <NavLink to="/profile" className="sidebar-user" onClick={onNavigate}>
-          <div className="user-avatar">P</div>
-          <div><strong>Plant Lover</strong><span>My LEAFDOC space</span></div>
+          <div className="user-avatar">
+            {profileImageSrc ? (
+              <img src={profileImageSrc} alt={`${profile?.name || "User"}'s profile`} />
+            ) : (
+              (profile?.name?.trim()?.[0] || user?.name?.trim()?.[0] || 'L').toUpperCase()
+            )}
+          </div>
+          <div>
+            <strong>{profile?.name?.trim() || user?.name?.trim() || 'LeafDoc Member'}</strong>
+            <span>{profile?.email || user?.email || 'My LEAFDOC space'}</span>
+          </div>
           <ChevronRight size={17} />
         </NavLink>
 

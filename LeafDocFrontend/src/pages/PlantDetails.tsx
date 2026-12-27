@@ -10,7 +10,7 @@ import type { Plant, PlantImage } from '../types/plant'
 import './PlantDetails.css'
 
 export default function PlantDetails() {
-  const { id } = useParams()
+  const { plantId: id } = useParams<{ plantId: string }>()
   const navigate = useNavigate()
 
   const plantId = Number(id)
