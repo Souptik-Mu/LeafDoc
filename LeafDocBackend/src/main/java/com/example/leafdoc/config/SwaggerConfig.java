@@ -39,12 +39,18 @@ public class SwaggerConfig {
                     Protected endpoints require a valid JWT
                     stored in the accessToken HTTP cookie.
 
+                    CSRF protection:
+                    All state-changing requests (POST, PUT, PATCH, DELETE)
+                    require the X-XSRF-TOKEN header. Call GET /auth/csrf first
+                    to obtain the token and the XSRF-TOKEN cookie.
+
                     Image Requirements:
                     - Supported formats: JPEG, PNG, WebP
                     - Maximum file size: 2 MB
 
                     ML Service:
-                    - Image prediction
+                    - Image prediction returns a concise DiagnosisCard with
+                      plain-language guidance from disease catalog 5.0.0-clean
                     - ML service health check
 
                     All plant, image and scan resources

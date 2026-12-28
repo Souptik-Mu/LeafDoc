@@ -32,7 +32,7 @@ The JWT expiry is configured by `leafdoc.jwt.expiration` (`24h`). Verification a
 
 For browser clients, send credentialed requests (for example, `credentials: "include"` in `fetch`). The configured CORS policy allows credentials and one configured origin (`leafdoc.cors.allowed-origin`, currently `http://localhost:5713`).
 
-**Security note:** `Secure=false` and disabled CSRF protection are the current source configuration. Revisit both before deploying cookie authentication over HTTPS / cross-site production origins.
+**CSRF protection:** call `GET /auth/csrf` first. It sets the JS-readable `XSRF-TOKEN` cookie and returns `{"headerName":"X-XSRF-TOKEN","token":"..."}`. Every `POST`/`PUT`/`PATCH`/`DELETE` must echo the token in the `X-XSRF-TOKEN` header; otherwise the server returns `403 {"error":"CSRF_INVALID","message":"..."}`. Set `leafdoc.cookie.secure=true` when deploying behind HTTPS (enabled in `application-prod.properties`).
 
 ### 1.2 Public routes
 
@@ -40,6 +40,7 @@ The security configuration explicitly permits these paths:
 
 | Method | Path | Public |
 |---|---|---:|
+| `GET` | `/auth/csrf` | Yes |
 | `POST` | `/auth/register` | Yes |
 | `POST` | `/auth/login` | Yes |
 | `POST` | `/auth/verify-email` | Yes |
@@ -47,10 +48,11 @@ The security configuration explicitly permits these paths:
 | `POST` | `/auth/reset-password` | Yes |
 | `GET` | `/plants/available` | Yes |
 | `GET` | `/ml/test` | Yes |
+| `GET` | `/docs`, `/v3/api-docs/**`, `/swagger-ui/**` | Yes (disabled in prod profile) |
 
 All other routes require authentication (including `/ml/predict`, `/scan/*`, `/plants/*` except `/plants/available`, `/profile/*`, `/auth/me`, `/auth/logout`, `/auth/logout-all`).
 
-**Rate limiting:** sensitive auth endpoints (`register`, `login`, `verify-email`, `forgot-password`, `reset-password`) are rate-limited. Exceeding the limit returns `429 Too Many Requests` with a `Retry-After` header.
+**Rate limiting:** auth endpoints (`register`, `login`, `verify-email`, `forgot-password`, `reset-password`) and ML inference endpoints (`/scan`, `/ml/predict`) are rate-limited. Exceeding the limit returns `429 Too Many Requests` with a `Retry-After` header.
 
 ### 1.3 Common error responses
 
@@ -628,37 +630,42 @@ The service checks plant ownership and that the image belongs to that plant, del
 curl -X POST \
   'http://localhost:8080/api/ml/predict' \
   -b 'accessToken=<jwt>' \
+  -H 'X-XSRF-TOKEN: <csrf-token>' \
   -F 'file=@./tomato.jpg'
 ```
 
-The backend validates the image and forwards it to the configured ML service at `/ml/predict`.
+The backend validates the image, forwards it to the configured ML service at `/ml/predict`, and translates the raw probabilities into a concise `DiagnosisCard` using the disease catalog (`5.0.0-clean`).
 
-**Success response — `MlPredictResponse`**
+**Success response — `DiagnosisCard`**
 
 ```json
 {
-  "predictionStatus": "success",
-  "prediction": [
-    {
-      "mlClassLabel": "Tomato___Early_blight",
-      "confidenceScore": 0.94
+  "headline": "Tomato Early Blight",
+  "status": "DISEASE_DETECTED",
+  "confidenceBand": "HIGH",
+  "confidencePercent": 94,
+  "urgency": "Care recommended soon",
+  "summary": "A fungal disease that causes dark spots on leaves.",
+  "nextSteps": ["Remove affected leaves", "Water at the base"],
+  "alternatives": [{ "displayName": "Healthy tomato leaf", "percent": 4 }],
+  "photoQuality": { "rating": "GOOD", "tips": [] },
+  "details": {
+    "modelInfo": {
+      "modelName": "LeafDoc-MobileNetV2",
+      "modelVersion": "5.0.0-clean",
+      "inputSize": 224
     },
-    {
-      "mlClassLabel": "Tomato___healthy",
-      "confidenceScore": 0.04
-    }
-  ],
-  "modelInfo": {
-    "modelName": "plant-disease-classifier",
-    "modelVersion": "1.0",
-    "inputSize": 224
+    "rawPredictions": [
+      { "mlClassLabel": "Tomato___Early_blight", "confidenceScore": 0.94 },
+      { "mlClassLabel": "Tomato___healthy", "confidenceScore": 0.04 }
+    ]
   }
 }
 ```
 
-The field values above are examples; the actual values are supplied by the ML service. `prediction` is a list of `{ mlClassLabel, confidenceScore }` entries.
+User-facing condition text comes only from the catalog; raw class labels and probabilities are kept under `details` for an optional "Technical details" view. `GET /scan/{id}` also includes this card (without `alternatives`, `photoQuality` and `details`).
 
-**Errors:** image validation errors as described above; `503` if the ML service cannot be reached; `502` for an unexpected ML response. The route is authenticated because only `/ml/test` is permitted by the security configuration.
+**Errors:** image validation errors as described above; `403 CSRF_INVALID` when `X-XSRF-TOKEN` is missing; `503` if the ML service cannot be reached; `502` for an unexpected ML response. The route is authenticated because only `/ml/test` and `/auth/csrf` are permitted by the security configuration.
 
 ### 6.2 Check ML service health
 

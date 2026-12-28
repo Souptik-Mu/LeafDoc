@@ -30,6 +30,8 @@ public class RateLimitFilter extends OncePerRequestFilter {
     private static final String FORGOT_PASSWORD_PATH = "/auth/forgot-password";
     private static final String RESET_PASSWORD_PATH = "/auth/reset-password";
     private static final String VERIFY_EMAIL_PATH = "/auth/verify-email";
+    private static final String SCAN_PATH = "/scan";
+    private static final String ML_PREDICT_PATH = "/ml/predict";
 
     private final boolean trustForwardedHeader;
     private final Map<String, RateLimitPolicy> policies;
@@ -46,7 +48,11 @@ public class RateLimitFilter extends OncePerRequestFilter {
             @Value("${leafdoc.ratelimit.reset-password.max:10}") int resetMax,
             @Value("${leafdoc.ratelimit.reset-password.window:10m}") Duration resetWindow,
             @Value("${leafdoc.ratelimit.verify-email.max:10}") int verifyMax,
-            @Value("${leafdoc.ratelimit.verify-email.window:10m}") Duration verifyWindow
+            @Value("${leafdoc.ratelimit.verify-email.window:10m}") Duration verifyWindow,
+            @Value("${leafdoc.ratelimit.scan.max:20}") int scanMax,
+            @Value("${leafdoc.ratelimit.scan.window:1m}") Duration scanWindow,
+            @Value("${leafdoc.ratelimit.ml-predict.max:20}") int mlPredictMax,
+            @Value("${leafdoc.ratelimit.ml-predict.window:1m}") Duration mlPredictWindow
     ) {
         this.trustForwardedHeader = trustForwardedHeader;
         this.policies = Map.of(
@@ -54,7 +60,9 @@ public class RateLimitFilter extends OncePerRequestFilter {
                 REGISTER_PATH, new RateLimitPolicy(registerMax, registerWindow),
                 FORGOT_PASSWORD_PATH, new RateLimitPolicy(forgotMax, forgotWindow),
                 RESET_PASSWORD_PATH, new RateLimitPolicy(resetMax, resetWindow),
-                VERIFY_EMAIL_PATH, new RateLimitPolicy(verifyMax, verifyWindow)
+                VERIFY_EMAIL_PATH, new RateLimitPolicy(verifyMax, verifyWindow),
+                SCAN_PATH, new RateLimitPolicy(scanMax, scanWindow),
+                ML_PREDICT_PATH, new RateLimitPolicy(mlPredictMax, mlPredictWindow)
         );
     }
 
@@ -65,7 +73,7 @@ public class RateLimitFilter extends OncePerRequestFilter {
             @NonNull FilterChain filterChain
     ) throws ServletException, IOException {
 
-        // Only rate-limit the sensitive auth POST endpoints.
+        // Only rate-limit sensitive auth and ML-inference POST endpoints.
         if (!"POST".equalsIgnoreCase(request.getMethod())) {
             filterChain.doFilter(request, response);
             return;

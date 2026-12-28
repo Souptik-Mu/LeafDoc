@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import axios from 'axios'
 import { authApi } from '../api/authApi'
-import { setUnauthorizedHandler } from '../api/axios'
+import { ensureCsrfToken, invalidateCsrfToken, setUnauthorizedHandler } from '../api/axios'
 import type { AuthUser, LoginRequest, RegisterRequest } from '../types/auth'
 
 type Status = 'loading' | 'authenticated' | 'unauthenticated' | 'unreachable'
@@ -26,15 +26,29 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, [])
 
-  useEffect(() => { refresh() }, [refresh])
+  useEffect(() => {
+    void ensureCsrfToken()
+    void refresh()
+  }, [refresh])
   useEffect(() => {
     setUnauthorizedHandler(() => { setUser(null); setStatus('unauthenticated') })
     return () => setUnauthorizedHandler(null)
   }, [])
 
-  const login = async (d: LoginRequest) => { await authApi.login(d); await refresh() }
+  const login = async (d: LoginRequest) => {
+    await authApi.login(d)
+    invalidateCsrfToken()
+    await refresh()
+  }
   const register = (d: RegisterRequest) => authApi.register(d)
-  const logout = async () => { try { await authApi.logout() } finally { setUser(null); setStatus('unauthenticated') } }
+  const logout = async () => {
+    try { await authApi.logout() }
+    finally {
+      invalidateCsrfToken()
+      setUser(null)
+      setStatus('unauthenticated')
+    }
+  }
 
   return <AuthContext.Provider value={{ user, status, login, register, logout, refresh }}>{children}</AuthContext.Provider>
 }

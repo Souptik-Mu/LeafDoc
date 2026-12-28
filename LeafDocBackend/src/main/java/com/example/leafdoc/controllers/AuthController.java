@@ -10,11 +10,13 @@ import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
@@ -29,6 +31,21 @@ public class AuthController {
     @Value("${leafdoc.cookie.secure:false}") private boolean cookieSecure;
     @Value("${leafdoc.cookie.same-site:Lax}") private String cookieSameSite;
 
+    /**
+     * Hands the SPA a CSRF token and sets the JS-readable XSRF-TOKEN cookie.
+     * Send the token back on every POST/PUT/PATCH/DELETE as X-XSRF-TOKEN.
+     */
+    @GetMapping("/csrf")
+    public ResponseEntity<Map<String, String>> csrf(CsrfToken csrfToken) {
+        return ResponseEntity.ok()
+                .cacheControl(CacheControl.noStore())
+                .body(Map.of(
+                        "headerName", csrfToken.getHeaderName(),
+                        "parameterName", csrfToken.getParameterName(),
+                        "token", csrfToken.getToken()
+                ));
+    }
+
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest req) {
 
@@ -36,6 +53,10 @@ public class AuthController {
 
         return ResponseEntity.ok()
                 .header(HttpHeaders.SET_COOKIE, authCookie(jwt, tokenExpiry).toString())
+                .header(
+                        HttpHeaders.AUTHORIZATION,
+                        "Bearer " + jwt
+                )
                 .body(Map.of("message", "Login successful"));
     }
 
@@ -54,6 +75,10 @@ public class AuthController {
 
         return  ResponseEntity.status(HttpStatus.CREATED)
                 .header(HttpHeaders.SET_COOKIE, authCookie(jwt, tokenExpiry).toString())
+                .header(
+                        HttpHeaders.AUTHORIZATION,
+                        "Bearer " + jwt
+                )
                 .build();
     }
 

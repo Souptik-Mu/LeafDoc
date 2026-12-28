@@ -1750,8 +1750,6 @@ button {
   font-size: 15px;
 }
 
-.app-shell[class*="theme-"]
-.app-shell[class*="theme-"] 
 .app-shell[class*="theme-"] .feature-button {
   background: var(--theme-accent);
 }
@@ -3435,12 +3433,6 @@ button {
   font-size: clamp(23px, 3vw, 32px);
 }
 
-/* ---- 1. Fonts, colours and base layout (overrides: must stay below the rules above) ---- */
-
-.app-shell :is(p, span, small, label, summary, a, button, strong, li) {
-  color: #17251a;
-}
-
 /* ---- 4. Profile page (overrides: must stay below the rules above) ---- */
 
 .profile-info-heading h2 {
@@ -3679,3 +3671,73 @@ button {
   0% { background-position: 100% 0; }
   100% { background-position: -100% 0; }
 }
+.sidebar-logout:hover { background: #fff0ed; }
+.sidebar-logout:disabled { opacity: .65; cursor: wait; }
+.sidebar-logout:focus-visible, .profile-logout-panel button:focus-visible { outline: 3px solid #9ab88c; outline-offset: 3px; }
+.spin { animation: leafdoc-spin 1s linear infinite; }
+@keyframes leafdoc-spin { to { transform: rotate(360deg); } }
+.leaf-upload-panel { padding: 23px; margin: 0 0 25px; border: 1px solid #e4ecdf; border-radius: 15px; background: white; box-shadow: 0 8px 28px rgba(43,67,43,.035); }
+.leaf-upload-heading { display: flex; align-items: center; gap: 14px; }
+.leaf-upload-icon { display: grid; flex-shrink: 0; place-items: center; width: 48px; height: 48px; border-radius: 13px; background: #edf3e8; color: #103307; }
+.leaf-upload-heading .eyebrow { margin-bottom: 4px; }
+.leaf-upload-heading h2 { margin: 0; color: #062912; font: 600 27px var(--font-heading); }
+.leaf-upload-heading p { margin: 4px 0 0; color: #113107; font-size: 11px; }
+.leaf-file-input { display: none; }
+.leaf-upload-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; margin-top: 21px; }
+.leaf-choose-button, .leaf-analyse-button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; min-height: 42px; padding: 0 17px; border: 1px solid #dce7d7; border-radius: 8px; background: #f4f7f1; color: #165c10; font-size: 11px; font-weight: 700; cursor: pointer; }
+.leaf-analyse-button { border-color: #9cbc9f; background: #74af7a; color: white; }
+.leaf-analyse-button:disabled { opacity: .65; cursor: wait; }
+.leaf-file-hint { max-width: 260px; overflow: hidden; color: #929e8f; font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+.leaf-preview { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 17px; color: #6e8068; font-size: 10px; }
+.leaf-preview img { width: 76px; height: 76px; border: 1px solid #e5ece0; border-radius: 9px; object-fit: cover; }
+.leaf-change-image { padding: 7px 10px; border: 1px solid #dce7d7; border-radius: 7px; background: #fff; color: #496b46; cursor: pointer; }
+.leaf-upload-error { margin: 14px 0 0; color: #b44c40; font-size: 11px; }
+.leaf-result { padding: 20px; margin-top: 19px; border: 1px solid #e1eadb; border-radius: 12px; background: #f8faf6; }
+.leaf-result-title { display: flex; align-items: center; gap: 11px; color: #5c8053; }
+.leaf-result-title span { color: #819579; font-size: 15px; font-weight: 800; letter-spacing: 1.5px; }
+.leaf-result-title h3 { margin: 3px 0 0; color: #1b2f22; font: 700 24px var(--font-heading); }
+.leaf-result > p { color: #090e08; font-size: 15px; line-height: 1.7; }
+.leaf-health-status { display: inline-block; padding: 6px 10px; border-radius: 20px; font-size: 15px; font-weight: 700; }
+.leaf-health-status.healthy { background: #e7f3e5; color: #3f7541; }
+.leaf-health-status.attention { background: #fff0df; color: #98652c; }
+.leaf-result-list { margin-top: 15px; color: #1e6116; font-size: 17px; }
+.leaf-result-list ul { padding-left: 18px; margin: 7px 0 0; color: #020902; line-height: 1.8; }
+.leaf-result-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.leaf-urgency { padding: 6px 10px; border: 1px solid #dce7d7; border-radius: 20px; font-size: 13px; font-weight: 700; color: #496b46; background: #fff; }
+.leaf-confidence { margin: 14px 0 4px; }
+.leaf-confidence-head { display: flex; justify-content: space-between; font-size: 14px; color: #405a40; }
+.leaf-confidence-bar { height: 7px; margin-top: 6px; border-radius: 6px; background: #e7ede2; overflow: hidden; }
+.leaf-confidence-bar > div { height: 100%; border-radius: 6px; background: #5c8053; transition: width 0.35s ease; }
+.leaf-confidence-bar > div.moderate { background: #d59b4b; }
+.leaf-confidence-bar > div.low { background: #c4715d; }
+.leaf-crop-line { margin: 6px 0; }
+.leaf-steps { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.leaf-step { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border: 1px solid #e1eadb; border-radius: 8px; background: #fff; color: #090e08; font-size: 14px; line-height: 1.55; cursor: pointer; }
+.leaf-step input { margin-top: 3px; accent-color: #5c8053; }
+.leaf-step.done span { color: #819579; text-decoration: line-through; }
+.leaf-alternatives { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 14px; color: #6e8068; font-size: 13px; }
+.leaf-alt-chip { padding: 4px 10px; border-radius: 14px; background: #eef3ea; color: #405a40; font-weight: 600; }
+.leaf-photo-tips { margin-top: 14px; padding: 10px 13px; border-radius: 8px; background: #fff8ee; color: #7b5425; font-size: 14px; }
+.leaf-photo-tips ul { margin: 5px 0 0; padding-left: 18px; }
+.leaf-expander { margin-top: 14px; border-top: 1px solid #e1eadb; padding-top: 10px; }
+.leaf-expander summary { color: #496b46; font-size: 14px; font-weight: 700; cursor: pointer; }
+.leaf-model-info, .leaf-raw-predictions { font-size: 13px; color: #6e8068; }
+.leaf-raw-predictions { padding-left: 18px; line-height: 1.7; }
+.profile-logout-panel { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px; margin-top: 23px; border: 1px solid #e7ede2; border-radius: 12px; background: white; }
+.profile-logout-panel strong { color: #405a40; font: 700 20px var(--font-heading); }
+.profile-logout-panel p { margin: 5px 0 0; color: #879184; font-size: 11px; }
+.profile-logout-panel button { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; padding: 0 15px; border: 1px solid #f0deda; border-radius: 8px; background: #fff7f5; color: #a34e42; font-size: 11px; font-weight: 700; cursor: pointer; }
+@media (max-height: 760px) and (min-width: 761px) {
+  .sidebar { padding-top: 18px; padding-bottom: 12px; }
+  .brand { margin-bottom: 20px; }
+  .sidebar-section { margin-bottom: 18px; }
+  .sidebar-promo { padding: 10px 12px; }
+  .promo-icon { width: 30px; height: 30px; margin-bottom: 7px; }
+  .promo-copy { margin-bottom: 0; }
+}
+/* ---- 1. Fonts, colours and base layout (overrides: must stay below the rules above) ---- */
+/*
+.app-shell :is(p, span, small, label, summary, a, button, strong, li) { */
+  color: #17251a;
+}
+*/
