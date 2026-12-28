@@ -1250,6 +1250,27 @@ button {
 .leaf-health-status.attention { background: #fff0df; color: #98652c; }
 .leaf-result-list { margin-top: 15px; color: #1e6116; font-size: 17px; }
 .leaf-result-list ul { padding-left: 18px; margin: 7px 0 0; color: #020902; line-height: 1.8; }
+.leaf-result-badges { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.leaf-urgency { padding: 6px 10px; border: 1px solid #dce7d7; border-radius: 20px; font-size: 13px; font-weight: 700; color: #496b46; background: #fff; }
+.leaf-confidence { margin: 14px 0 4px; }
+.leaf-confidence-head { display: flex; justify-content: space-between; font-size: 14px; color: #405a40; }
+.leaf-confidence-bar { height: 7px; margin-top: 6px; border-radius: 6px; background: #e7ede2; overflow: hidden; }
+.leaf-confidence-bar > div { height: 100%; border-radius: 6px; background: #5c8053; transition: width 0.35s ease; }
+.leaf-confidence-bar > div.moderate { background: #d59b4b; }
+.leaf-confidence-bar > div.low { background: #c4715d; }
+.leaf-crop-line { margin: 6px 0; }
+.leaf-steps { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+.leaf-step { display: flex; align-items: flex-start; gap: 10px; padding: 9px 11px; border: 1px solid #e1eadb; border-radius: 8px; background: #fff; color: #090e08; font-size: 14px; line-height: 1.55; cursor: pointer; }
+.leaf-step input { margin-top: 3px; accent-color: #5c8053; }
+.leaf-step.done span { color: #819579; text-decoration: line-through; }
+.leaf-alternatives { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 14px; color: #6e8068; font-size: 13px; }
+.leaf-alt-chip { padding: 4px 10px; border-radius: 14px; background: #eef3ea; color: #405a40; font-weight: 600; }
+.leaf-photo-tips { margin-top: 14px; padding: 10px 13px; border-radius: 8px; background: #fff8ee; color: #7b5425; font-size: 14px; }
+.leaf-photo-tips ul { margin: 5px 0 0; padding-left: 18px; }
+.leaf-expander { margin-top: 14px; border-top: 1px solid #e1eadb; padding-top: 10px; }
+.leaf-expander summary { color: #496b46; font-size: 14px; font-weight: 700; cursor: pointer; }
+.leaf-model-info, .leaf-raw-predictions { font-size: 13px; color: #6e8068; }
+.leaf-raw-predictions { padding-left: 18px; line-height: 1.7; }
 .profile-logout-panel { display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 20px; margin-top: 23px; border: 1px solid #e7ede2; border-radius: 12px; background: white; }
 .profile-logout-panel strong { color: #405a40; font: 700 20px var(--font-heading); }
 .profile-logout-panel p { margin: 5px 0 0; color: #879184; font-size: 11px; }

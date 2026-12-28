@@ -2,6 +2,7 @@ package com.example.leafdoc.service;
 
 import com.example.leafdoc.DTO.prediction.MlPredictResponse;
 import com.example.leafdoc.DTO.prediction.PredictionItem;
+import com.example.leafdoc.DTO.scan.DiagnosisCard;
 import com.example.leafdoc.DTO.scan.ScanHistoryResponse;
 import com.example.leafdoc.DTO.scan.ScanResponse;
 import com.example.leafdoc.client.ImageStorageClient;
@@ -9,8 +10,6 @@ import com.example.leafdoc.client.MlServiceClient;
 import com.example.leafdoc.entity.Disease;
 import com.example.leafdoc.entity.Scan;
 import com.example.leafdoc.entity.User;
-import com.example.leafdoc.enums.ScanStatus;
-import com.example.leafdoc.exceptions.MlServiceResponseException;
 import com.example.leafdoc.exceptions.ResourceNotFoundException;
 import com.example.leafdoc.repository.DiseaseRepository;
 import com.example.leafdoc.repository.PlantRepository;
@@ -32,9 +31,6 @@ import org.springframework.transaction.support.TransactionSynchronizationManager
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.multipart.MultipartFile;
 
-import java.math.BigDecimal;
-import java.util.Comparator;
-
 @Slf4j
 @Service
 @RequiredArgsConstructor
@@ -45,6 +41,7 @@ public class ScanService {
     private final ScanRepository scanRepo;
     private final DiseaseRepository diseaseRepo;
     private final MlServiceClient mlClient;
+    private final DiagnosisCardService diagnosisCardService;
     private final ImageStorageClient imageStorageClient;
     private final ImageValidator imageValidator;
     private final TransactionTemplate transactionTemplate;
@@ -71,10 +68,8 @@ public class ScanService {
             uploaded = true;
 
             MlPredictResponse resp = mlClient.predict(image);
-
-            PredictionItem prediction = resp.prediction().stream()
-                    .max(Comparator.comparing(PredictionItem::confidenceScore))
-                    .orElseThrow(() -> new MlServiceResponseException("Missing prediction."));
+            DiagnosisCard card = diagnosisCardService.fromPrediction(resp);
+            PredictionItem prediction = card.details().rawPredictions().getFirst();
 
             Disease disease = diseaseRepo.findByMlClassLabel(prediction.mlClassLabel()).orElse(null);
 
@@ -90,14 +85,7 @@ public class ScanService {
                             : "Unknown diagnosis"
             );
 
-            if (disease == null)
-                scan.setStatus(ScanStatus.UNSUPPORTED);
-            else if (prediction.confidenceScore().compareTo(new BigDecimal("0.75")) < 0)
-                scan.setStatus(ScanStatus.UNCERTAIN);
-            else if (disease.isHealthy())
-                scan.setStatus(ScanStatus.HEALTHY);
-            else
-                scan.setStatus(ScanStatus.DISEASE_DETECTED);
+            scan.setStatus(card.status());
 
             ScanResponse response = transactionTemplate.execute(status -> {
                 Scan savedScan = scanRepo.saveAndFlush(scan);
@@ -108,7 +96,7 @@ public class ScanService {
                     Hibernate.initialize(savedScan.getDisease().getCrop());
                 }
 
-                return ScanResponse.from(savedScan, publicUrl);
+                return ScanResponse.from(savedScan, publicUrl, card);
             });
             persisted = true;
 
@@ -156,7 +144,8 @@ public class ScanService {
 
         return ScanResponse.from(
                 scan,
-                imageStorageClient.getPublicImageUrl(scan.getImagePath())
+                imageStorageClient.getPublicImageUrl(scan.getImagePath()),
+                diagnosisCardService.fromScan(scan)
         );
 
     }

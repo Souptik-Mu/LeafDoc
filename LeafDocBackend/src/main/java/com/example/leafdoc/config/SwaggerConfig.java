@@ -49,7 +49,8 @@ public class SwaggerConfig {
                     - Maximum file size: 2 MB
 
                     ML Service:
-                    - Image prediction
+                    - Image prediction returns a concise DiagnosisCard with
+                      plain-language guidance from disease catalog 5.0.0-clean
                     - ML service health check
 
                     All plant, image and scan resources

@@ -24,6 +24,7 @@ from dto.types import (
     PredictionItemDTO,
     PredictionResponseDTO,
     ModelInfoDTO,
+    PhotoQualityDTO,
 )
 
 
@@ -157,10 +158,15 @@ class Server:
                 inputSize=self.model.INPUT_SIZE,
             )
 
+            photo_quality = PhotoQualityDTO(
+                **self.image_processor.assess_quality(image_bgr)
+            )
+
             response_data = PredictionResponseDTO(
                 predictionStatus="SUCCESS",
                 prediction=prediction,
                 modelInfo=model_info,
+                photoQuality=photo_quality,
             )
 
             return JSONResponse(
