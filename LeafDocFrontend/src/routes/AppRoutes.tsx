@@ -9,6 +9,8 @@ import Landing from '../pages/Landing'
 import Login from '../pages/Login'
 import Register from '../pages/Register'
 import VerifyEmail from '../pages/VerifyEmail'
+import ResetPassword from '../pages/ResetPassword'
+import ForgotPassword from '../pages/ForgotPassword'
 import Dashboard from '../pages/Dashboard'
 import SimplePage from '../pages/SimplePage'
 import Garden from '../pages/Garden'
@@ -30,6 +32,8 @@ function AppRoutes() {
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/verify" element={<VerifyEmail />} />
+      <Route path="/forgot-password" element={<ForgotPassword />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
 
       {/* Protected routes */}
       <Route
@@ -41,47 +45,28 @@ function AppRoutes() {
       >
         <Route path="/dashboard" element={<Dashboard />} />
 
-        {/* My Garden */}
         <Route
           path="/garden"
           element={
             <Garden
               bannerImage={myGardenPageImage}
-              bannerAlt="A beautiful rooftop garden with potted plants and a cosy seating area"
             />
           }
         />
 
-        {/* Individual Plant Details */}
-        <Route
-          path="/garden/:id"
-          element={<PlantDetails />}
-        />
+        <Route path="/garden/:plantId" element={<PlantDetails />} />
 
-        {/* Leaf Analysis */}
         <Route
           path="/analysis"
           element={
             <Analysis
               bannerImage={leafAnalysisStagesImage}
-              bannerAlt="Four illustrative stages of leaf health: affected, under treatment, improving and healthy"
-              bannerTitle={
-                <>
-                  Understand every
-                  <br />
-                  stage of leaf health.
-                </>
-              }
-              bannerLabel="FROM FIRST CHECK TO BETTER CARE"
             />
           }
         />
 
-        {/* Analysis history */}
         <Route path="/history" element={<History />} />
-
-        {/* Individual analysis details */}
-        <Route path="/history/:id" element={<ScanDetail />} />
+        <Route path="/history/:scanId" element={<ScanDetail />} />
 
         {/* Profile */}
         <Route
@@ -112,7 +97,6 @@ function AppRoutes() {
         />
       </Route>
 
-      {/* Redirect unknown routes */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
     </Routes>
   )

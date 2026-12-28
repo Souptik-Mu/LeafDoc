@@ -24,6 +24,11 @@ export const plantApi = {
   createPlant: (data: CreatePlantRequest) =>
     api.post('/plants', data).then(() => undefined),
 
+  renamePlant: (plantId: number, newNickname: string) =>
+    api.patch<Plant>(`/plants/${plantId}`, newNickname, {
+      headers: { 'Content-Type': 'text/plain' },
+    }).then(response => response.data),
+
   deletePlant: (plantId: number) =>
     api.delete(`/plants/${plantId}`).then(() => undefined),
 
