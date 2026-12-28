@@ -39,6 +39,11 @@ public class SwaggerConfig {
                     Protected endpoints require a valid JWT
                     stored in the accessToken HTTP cookie.
 
+                    CSRF protection:
+                    All state-changing requests (POST, PUT, PATCH, DELETE)
+                    require the X-XSRF-TOKEN header. Call GET /auth/csrf first
+                    to obtain the token and the XSRF-TOKEN cookie.
+
                     Image Requirements:
                     - Supported formats: JPEG, PNG, WebP
                     - Maximum file size: 2 MB

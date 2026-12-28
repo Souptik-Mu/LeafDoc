@@ -1,4 +1,6 @@
 ﻿
+import secrets
+
 import uvicorn
 import cv2 as cv
 
@@ -63,11 +65,11 @@ class Server:
             methods=["GET"],
         )
 
-        # ML service health check
+        # ML service health check (backend only calls GET)
         self.app.add_api_route(
             "/ml/health",
             self.health,
-            methods=["GET", "POST", "OPTIONS"],
+            methods=["GET"],
         )
 
     # Redirect root URL to Swagger documentation
@@ -90,9 +92,12 @@ class Server:
 
     @staticmethod
     def _validate_service_key(
-        x_ml_service_key: str = Header(...),
+        x_ml_service_key: str | None = Header(default=None),
     ):
-        if x_ml_service_key != config.SERVICE_KEY:
+        if (
+            not x_ml_service_key
+            or not secrets.compare_digest(x_ml_service_key, config.SERVICE_KEY)
+        ):
             raise HTTPException(
                 status_code=403,
                 detail="Unauthorized access",

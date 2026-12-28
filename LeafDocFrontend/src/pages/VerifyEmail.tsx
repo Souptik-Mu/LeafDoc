@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { CheckCircle2, LoaderCircle, XCircle } from 'lucide-react'
 import leafdocLogo from '../assets/LEAFDOC ICON IMAGE.jpeg'
 import { authApi } from '../api/authApi'
-import { getErrorMessage } from '../api/axios'
+import { getErrorMessage, invalidateCsrfToken } from '../api/axios'
 import { useAuth } from '../context/AuthContext'
 import './Auth.css'
 
@@ -29,7 +29,7 @@ function VerifyEmail() {
     }
 
     authApi.verifyEmail(token)
-      .then(() => refresh()) // the verify call sets the cookie; tell AuthContext about it
+      .then(() => { invalidateCsrfToken(); return refresh() }) // the verify call sets the cookie; tell AuthContext about it
       .then(() => {
         setStatus('success')
         setMessage('Your email has been verified. Your LeafDoc account is ready.')

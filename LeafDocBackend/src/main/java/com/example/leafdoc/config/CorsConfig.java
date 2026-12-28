@@ -29,7 +29,11 @@ public class CorsConfig {
         );
 
         configuration.setAllowedHeaders(
-                List.of("*")
+                List.of("Authorization", "Content-Type", "X-XSRF-TOKEN", "Accept")
+        );
+
+        configuration.setExposedHeaders(
+                List.of("X-XSRF-TOKEN")
         );
 
         configuration.setAllowCredentials(true);

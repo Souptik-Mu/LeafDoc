@@ -15,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.web.csrf.CsrfToken;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.Duration;
@@ -28,6 +29,19 @@ public class AuthController {
     @Value("${leafdoc.jwt.expiration}") private Duration tokenExpiry;
     @Value("${leafdoc.cookie.secure:false}") private boolean cookieSecure;
     @Value("${leafdoc.cookie.same-site:Lax}") private String cookieSameSite;
+
+    /**
+     * Hands the SPA a CSRF token and sets the JS-readable XSRF-TOKEN cookie.
+     * Send the token back on every POST/PUT/PATCH/DELETE as X-XSRF-TOKEN.
+     */
+    @GetMapping("/csrf")
+    public Map<String, String> csrf(CsrfToken csrfToken) {
+        return Map.of(
+                "headerName", csrfToken.getHeaderName(),
+                "parameterName", csrfToken.getParameterName(),
+                "token", csrfToken.getToken()
+        );
+    }
 
     @PostMapping("/login")
     public ResponseEntity<Map<String, String>> login(@Valid @RequestBody LoginRequest req) {
