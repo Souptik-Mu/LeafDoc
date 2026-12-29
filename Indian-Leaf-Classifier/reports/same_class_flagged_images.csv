@@ -1,0 +1,4 @@
+"pair_number","file_1","class_1","file_2","class_2","decision"
+"3","Hibiscus_Original_Extracted\Hibuscus dataset original\HIbiscus Senescent\IMG_20251121_162616.png","Senescent","Hibiscus_Original_Extracted\Hibuscus dataset original\HIbiscus Senescent\IMG_20251121_163156.png","Senescent","Duplicate"
+"12","RoseMarigold_Extracted\Perfect Data Set\marigold\Alternaria Leaf Blight\IMG_20241108_161347.jpg","Alternaria_Leaf_Blight","RoseMarigold_Extracted\Perfect Data Set\marigold\Alternaria Leaf Blight\IMG_20241108_161347_1.jpg","Alternaria_Leaf_Blight","Label_Issue"
+"13","RoseMarigold_Extracted\Perfect Data Set\marigold\Alternaria Leaf Blight\IMG_20241108_161356.jpg","Alternaria_Leaf_Blight","RoseMarigold_Extracted\Perfect Data Set\marigold\Alternaria Leaf Blight\IMG_20241108_161357.jpg","Alternaria_Leaf_Blight","Label_Issue"
