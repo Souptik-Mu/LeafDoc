@@ -1,0 +1,24 @@
+# Raw datasets and external images
+dataset/
+external_validation/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Virtual environments
+.venv/
+venv/
+
+# Extra training checkpoints
+models/best_model_checkpoint.pth
+models/latest_recovery_checkpoint.pth
+
+# Generated evaluation images
+evaluation/error_contact_sheets/
+evaluation/rose_full_review/
+
+# Local secrets
+.env
+.env.*
+!.env.example

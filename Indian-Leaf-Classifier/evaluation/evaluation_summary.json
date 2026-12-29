@@ -1,0 +1,13 @@
+{
+    "model": "Indian-Leaf-MobileNetV2",
+    "model_version": "1.0.0",
+    "best_epoch": 22,
+    "test_images": 901,
+    "classes": 21,
+    "correct": 686,
+    "incorrect": 215,
+    "test_accuracy": 0.7613762486126526,
+    "macro_precision": 0.7502413030609402,
+    "macro_recall": 0.7395846737026971,
+    "macro_f1": 0.7400783910594404
+}
